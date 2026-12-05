@@ -1,0 +1,159 @@
+
+.top-header {
+  position: fixed;
+  z-index: 90;
+
+  top: 0;
+  right: 0;
+  left: var(--sidebar-width);
+
+  height: var(--header-height);
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding: 0 30px;
+
+  background: rgba(255, 255, 255, 0.97);
+  border-bottom: 1px solid var(--border);
+
+  backdrop-filter: blur(12px);
+}
+
+/* Heading */
+
+.header-heading h2 {
+  margin: 0;
+
+  color: var(--text-primary);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.header-heading p {
+  margin: 5px 0 0;
+
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+/* Actions */
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+}
+
+.refresh-button {
+  height: 37px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 0 13px;
+
+  color: #586174;
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+
+  font-size: 12px;
+  font-weight: 600;
+
+  transition: 0.2s ease;
+}
+
+.refresh-button:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: #f8f8ff;
+}
+
+/* Device information */
+
+.header-device {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.device-icon {
+  width: 37px;
+  height: 37px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--primary);
+  background: var(--primary-light);
+  border-radius: 9px;
+}
+
+.device-info strong {
+  display: block;
+
+  color: #30394a;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.device-info span {
+  display: block;
+  margin-top: 3px;
+
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* Responsive header */
+
+@media (max-width: 1100px) {
+  .top-header {
+    padding: 0 22px;
+  }
+
+  .header-actions {
+    gap: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .top-header {
+    padding: 0 16px;
+  }
+
+  .header-heading h2 {
+    font-size: 17px;
+  }
+
+  .header-heading p {
+    display: none;
+  }
+
+  .header-actions {
+    gap: 10px;
+  }
+
+  .device-info {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .refresh-button span {
+    display: none;
+  }
+
+  .refresh-button {
+    width: 37px;
+    padding: 0;
+  }
+}

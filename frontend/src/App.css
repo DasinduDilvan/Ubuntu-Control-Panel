@@ -1,0 +1,109 @@
+
+/* Application shell */
+
+.app-shell {
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--background);
+}
+
+/* Main application area */
+
+.main-area {
+  position: relative;
+  width: calc(100% - var(--sidebar-width));
+  height: 100%;
+  min-width: 0;
+  margin-left: var(--sidebar-width);
+  overflow: hidden;
+}
+
+/* Main page content */
+
+.main-content {
+  position: absolute;
+  top: var(--header-height);
+  right: 0;
+  bottom: 0;
+  left: 0;
+
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  padding: 28px 30px 40px;
+
+  scrollbar-width: thin;
+  scrollbar-color: #dce1e9 transparent;
+}
+
+/* Scrollbar */
+
+.main-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.main-content::-webkit-scrollbar-thumb {
+  background: #dce1e9;
+  border-radius: 10px;
+}
+
+.main-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Future module placeholder */
+
+.coming-soon {
+  min-height: 250px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  padding: 30px;
+
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.coming-soon h2 {
+  margin: 0 0 8px;
+  color: var(--text-primary);
+  font-size: 20px;
+}
+
+.coming-soon p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+/* Responsive layout */
+
+@media (max-width: 1100px) {
+  .main-content {
+    padding: 24px 22px 32px;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --sidebar-width: 76px;
+  }
+
+  .main-content {
+    padding: 20px 16px 30px;
+  }
+}
+
+@media (max-width: 480px) {
+  .main-content {
+    padding: 16px 12px 24px;
+  }
+}
