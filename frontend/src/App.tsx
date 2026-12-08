@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Sidebar from './components/layout/Sidebar'
 import Header from './components/layout/Header'
 import Overview from './pages/Overview'
+import Monitoring from './pages/Monitoring'
 //import './index.css'
 import './App.css'
 
@@ -101,8 +102,10 @@ function App() {
         />
 
         <main className="main-content">
-          {activePage === 'Overview' ? (
+          {activePage === "Overview" ? (
             <Overview refreshKey={refreshKey} />
+          ) : activePage === "Monitoring" ? (
+            <Monitoring refreshKey={refreshKey} />
           ) : (
             <section className="coming-soon">
               <h2>{activePage}</h2>
