@@ -4,6 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.modules.overview.router import router as overview_router
 from app.modules.monitoring.router import router as monitoring_router
+from app.modules.device_health.router import router as device_health_router
+from app.modules.power_battery.router import router as power_battery_router
 
 app = FastAPI(
     title="Ubuntu Control Panel API",
@@ -18,6 +20,8 @@ app.add_middleware(
 
 app.include_router(overview_router, prefix="/api")
 app.include_router(monitoring_router, prefix="/api")
+app.include_router(device_health_router, prefix="/api")
+app.include_router(power_battery_router, prefix="/api")
 
 @app.get("/api/health")
 def health_check():

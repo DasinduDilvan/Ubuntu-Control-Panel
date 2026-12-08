@@ -1,0 +1,677 @@
+
+.device-health-page {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding-bottom: 30px;
+  color: var(--text-primary);
+}
+
+/* Page status */
+
+.dh-page-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.dh-live-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #16865b;
+  font-weight: 700;
+}
+
+.dh-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #18a66b;
+  box-shadow: 0 0 0 3px #e6f7ef;
+}
+
+/* Sections */
+
+.dh-section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.dh-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.dh-section-heading h3 {
+  margin: 0;
+  color: #202b3d;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.dh-section-heading p {
+  margin: 5px 0 0;
+  color: #8a94a6;
+  font-size: 11px;
+}
+
+.dh-count {
+  padding: 6px 10px;
+  border: 1px solid #e8ebf1;
+  border-radius: 20px;
+  color: #697386;
+  background: #ffffff;
+  font-size: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* Hardware overview */
+
+.dh-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.dh-overview-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+  padding: 19px 17px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 2px 8px rgba(30, 45, 75, 0.025);
+}
+
+.dh-card-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+}
+
+.dh-card-icon.blue {
+  color: #3978d6;
+  background: #edf4ff;
+}
+
+.dh-card-icon.purple {
+  color: #8062d8;
+  background: #f2efff;
+}
+
+.dh-card-icon.green {
+  color: #16996a;
+  background: #eaf8f1;
+}
+
+.dh-card-icon.orange {
+  color: #d58a32;
+  background: #fff5e8;
+}
+
+.dh-overview-card > div:last-child {
+  min-width: 0;
+}
+
+.dh-overview-card span,
+.dh-overview-card strong,
+.dh-overview-card small {
+  display: block;
+}
+
+.dh-overview-card span {
+  margin-bottom: 6px;
+  color: #8993a4;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.dh-overview-card strong {
+  overflow-wrap: anywhere;
+  color: #293449;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.dh-overview-card small {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  color: #929bac;
+  font-size: 10px;
+}
+
+/* Temperature sensors */
+
+.dh-temperature-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dh-temperature-item {
+  padding: 17px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+}
+
+.dh-temperature-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dh-temperature-icon {
+  width: 37px;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #e28a3d;
+  background: #fff4e9;
+  border-radius: 9px;
+}
+
+.dh-status-badge {
+  padding: 5px 8px;
+  border-radius: 20px;
+  font-size: 9px;
+  font-weight: 750;
+  text-transform: capitalize;
+}
+
+.dh-status-badge.normal {
+  color: #16865b;
+  background: #eaf8f1;
+}
+
+.dh-status-badge.warning {
+  color: #bd791c;
+  background: #fff4df;
+}
+
+.dh-status-badge.critical {
+  color: #d34b4b;
+  background: #fff0f0;
+}
+
+.dh-temperature-item h4 {
+  margin: 14px 0 5px;
+  color: #697386;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dh-temperature-value {
+  color: #253147;
+  font-size: 29px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.dh-temperature-value span {
+  margin-left: 3px;
+  color: #8d97a8;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.dh-temperature-details {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #f0f2f6;
+  color: #929bac;
+  font-size: 10px;
+}
+
+/* Cooling system */
+
+.dh-fan-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.dh-fan-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 10px;
+}
+
+.dh-fan-icon {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #4781d5;
+  background: #edf4ff;
+  border-radius: 10px;
+}
+
+.dh-fan-card strong {
+  color: #354056;
+  font-size: 12px;
+}
+
+.dh-fan-card p {
+  margin: 5px 0 0;
+  color: #8993a4;
+  font-size: 11px;
+}
+
+/* Disk health */
+
+.dh-disk-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dh-disk-item {
+  display: flex;
+  gap: 15px;
+  padding: 19px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+}
+
+.dh-disk-icon {
+  width: 43px;
+  height: 43px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6477b9;
+  background: #eff1ff;
+  border-radius: 10px;
+}
+
+.dh-disk-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.dh-disk-info h4 {
+  margin: 1px 0 5px;
+  color: #2c374c;
+  font-size: 13px;
+}
+
+.dh-disk-info > p {
+  margin: 0;
+  color: #7d8799;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.dh-disk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 11px;
+  color: #8993a4;
+  font-size: 10px;
+}
+
+.dh-smart-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.dh-smart-status.healthy {
+  color: #16865b;
+}
+
+.dh-smart-status.warning {
+  color: #d14e4e;
+}
+
+.dh-smart-status.unavailable {
+  color: #929bac;
+}
+
+.dh-disk-info .dh-smart-message {
+  margin-top: 6px;
+  line-height: 1.5;
+  font-size: 10px;
+}
+
+/* Hardware components */
+
+.dh-components-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.dh-component-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 10px;
+}
+
+.dh-component-icon {
+  width: 39px;
+  height: 39px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6377bd;
+  background: #f0f2ff;
+  border-radius: 9px;
+}
+
+.dh-component-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.dh-component-info span,
+.dh-component-info strong {
+  display: block;
+}
+
+.dh-component-info span {
+  margin-bottom: 5px;
+  color: #8993a4;
+  font-size: 10px;
+}
+
+.dh-component-info strong {
+  overflow-wrap: anywhere;
+  color: #344056;
+  font-size: 11px;
+}
+
+.dh-component-status {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.dh-component-status.detected {
+  color: #16996a;
+}
+
+.dh-component-status.unavailable {
+  color: #a1a9b6;
+}
+
+/* Alerts */
+
+.dh-alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dh-alert-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid;
+  border-radius: 10px;
+}
+
+.dh-alert-item.warning {
+  color: #b7791f;
+  background: #fffaf0;
+  border-color: #f4e5c5;
+}
+
+.dh-alert-item.critical {
+  color: #c34444;
+  background: #fff5f5;
+  border-color: #f1d5d5;
+}
+
+.dh-alert-item strong {
+  font-size: 12px;
+}
+
+.dh-alert-item p {
+  margin: 5px 0 0;
+  color: #818b9b;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.dh-no-alerts {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px;
+  color: #16865b;
+  background: #f0faf5;
+  border: 1px solid #dcefe4;
+  border-radius: 10px;
+}
+
+.dh-no-alerts strong {
+  font-size: 12px;
+}
+
+.dh-no-alerts p {
+  margin: 5px 0 0;
+  color: #788b83;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* System details */
+
+.dh-details-card {
+  padding: 5px 18px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+}
+
+.dh-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 13px 0;
+  border-bottom: 1px solid #f0f2f6;
+}
+
+.dh-detail-row:last-child {
+  border-bottom: none;
+}
+
+.dh-detail-row span {
+  color: #8993a4;
+  font-size: 11px;
+}
+
+.dh-detail-row strong {
+  max-width: 65%;
+  overflow-wrap: anywhere;
+  color: #354056;
+  font-size: 11px;
+  font-weight: 650;
+  text-align: right;
+}
+
+/* Empty states */
+
+.dh-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 155px;
+  padding: 22px;
+  color: #9aa3b1;
+  background: #ffffff;
+  border: 1px dashed #dce2eb;
+  border-radius: 11px;
+  text-align: center;
+}
+
+.dh-empty-state strong {
+  color: #657084;
+  font-size: 12px;
+}
+
+.dh-empty-state p {
+  max-width: 390px;
+  margin: 0;
+  color: #929bac;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.dh-empty-state.compact {
+  min-height: 115px;
+}
+
+/* Loading and error */
+
+.dh-loading,
+.dh-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 350px;
+  gap: 13px;
+  color: #7c8799;
+  text-align: center;
+}
+
+.dh-loading p,
+.dh-error p {
+  margin: 0;
+  font-size: 12px;
+}
+
+.dh-loading-icon {
+  animation: dh-spin 1.2s linear infinite;
+}
+
+@keyframes dh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.dh-error > svg {
+  color: #d45b5b;
+}
+
+.dh-error h3 {
+  margin: 0;
+  color: #354056;
+  font-size: 16px;
+}
+
+.dh-error button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  color: #ffffff;
+  background: var(--primary);
+  border: none;
+  border-radius: 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.dh-inline-error {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  color: #b7791f;
+  background: #fffaf0;
+  border: 1px solid #f4e5c5;
+  border-radius: 9px;
+  font-size: 11px;
+}
+
+/* Responsive */
+
+@media (max-width: 1200px) {
+  .dh-overview-grid,
+  .dh-temperature-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .dh-disk-grid,
+  .dh-components-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dh-fan-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .device-health-page {
+    gap: 21px;
+  }
+
+  .dh-overview-grid,
+  .dh-temperature-grid,
+  .dh-fan-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dh-page-status {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dh-detail-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .dh-detail-row strong {
+    max-width: 100%;
+    text-align: left;
+  }
+}

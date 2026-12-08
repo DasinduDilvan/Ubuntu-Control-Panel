@@ -4,7 +4,9 @@ import Sidebar from './components/layout/Sidebar'
 import Header from './components/layout/Header'
 import Overview from './pages/Overview'
 import Monitoring from './pages/Monitoring'
-//import './index.css'
+import DeviceHealth from './pages/DeviceHealth'
+import PowerBattery from './pages/PowerBattery'
+
 import './App.css'
 
 const pages: Record<string, { title: string; subtitle: string }> = {
@@ -102,10 +104,14 @@ function App() {
         />
 
         <main className="main-content">
-          {activePage === "Overview" ? (
+          {activePage === 'Overview' ? (
             <Overview refreshKey={refreshKey} />
-          ) : activePage === "Monitoring" ? (
+          ) : activePage === 'Monitoring' ? (
             <Monitoring refreshKey={refreshKey} />
+          ) : activePage === 'Device Health' ? (
+            <DeviceHealth refreshKey={refreshKey} />
+          ) : activePage === 'Power & Battery' ? (
+            <PowerBattery refreshKey={refreshKey} />
           ) : (
             <section className="coming-soon">
               <h2>{activePage}</h2>
