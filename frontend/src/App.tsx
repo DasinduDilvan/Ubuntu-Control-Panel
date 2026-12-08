@@ -6,6 +6,8 @@ import Overview from './pages/Overview'
 import Monitoring from './pages/Monitoring'
 import DeviceHealth from './pages/DeviceHealth'
 import PowerBattery from './pages/PowerBattery'
+import Storage from './pages/Storage'
+import Network from './pages/Network'
 
 import './App.css'
 
@@ -112,6 +114,10 @@ function App() {
             <DeviceHealth refreshKey={refreshKey} />
           ) : activePage === 'Power & Battery' ? (
             <PowerBattery refreshKey={refreshKey} />
+          ) : activePage === 'Storage' ? (
+            <Storage refreshKey={refreshKey} />
+          ) : activePage === 'Network' ? (
+            <Network refreshKey={refreshKey} />
           ) : (
             <section className="coming-soon">
               <h2>{activePage}</h2>

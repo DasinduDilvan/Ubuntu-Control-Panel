@@ -1,0 +1,647 @@
+
+.storage-page {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  color: #202938;
+}
+
+/* Overview Cards */
+
+.storage-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.storage-stat-card {
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  padding: 19px;
+  min-width: 0;
+}
+
+.storage-stat-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 19px;
+}
+
+.storage-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #f1f3f6;
+  color: #586477;
+}
+
+.storage-stat-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #687386;
+}
+
+.storage-stat-value {
+  font-size: 25px;
+  font-weight: 650;
+  letter-spacing: -0.7px;
+  color: #202938;
+  overflow-wrap: anywhere;
+}
+
+.storage-stat-description {
+  font-size: 12px;
+  color: #8993a2;
+  margin-top: 7px;
+}
+
+/* General Panels */
+
+.storage-panel {
+  background: #ffffff;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  padding: 21px;
+  min-width: 0;
+}
+
+.storage-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.storage-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 19px;
+}
+
+.storage-section-heading h2 {
+  font-size: 16px;
+  font-weight: 650;
+  color: #263244;
+  margin: 0;
+}
+
+.storage-section-heading p {
+  font-size: 12px;
+  color: #8993a2;
+  margin: 5px 0 0;
+}
+
+.storage-heading-icon {
+  color: #8792a2;
+}
+
+.storage-count-badge {
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #f3f5f8;
+  color: #687386;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Storage Usage */
+
+.storage-percentage {
+  font-size: 23px;
+  font-weight: 650;
+  color: #293548;
+}
+
+.storage-progress-track {
+  width: 100%;
+  height: 11px;
+  border-radius: 20px;
+  background: #edf0f4;
+  overflow: hidden;
+}
+
+.storage-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  transition: width 0.3s ease;
+  background: #64748b;
+}
+
+.storage-usage-normal {
+  background: #64748b;
+}
+
+.storage-usage-warning {
+  background: #d69b3d;
+}
+
+.storage-usage-danger {
+  background: #d65c5c;
+}
+
+.storage-usage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 15px;
+  color: #758092;
+  font-size: 12px;
+}
+
+.storage-usage-legend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.storage-usage-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.storage-legend-used {
+  background: #64748b;
+}
+
+.storage-legend-free {
+  background: #dfe4eb;
+}
+
+/* Physical Disks */
+
+.storage-disks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.storage-disk-card {
+  border: 1px solid #e9edf2;
+  border-radius: 10px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.storage-disk-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.storage-disk-identity {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.storage-disk-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #f1f3f6;
+  color: #586477;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.storage-disk-identity h3 {
+  font-size: 14px;
+  font-weight: 650;
+  margin: 0;
+  color: #293548;
+}
+
+.storage-disk-identity p {
+  font-size: 11px;
+  color: #8993a2;
+  margin: 5px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.storage-media-badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 5px 8px;
+  background: #f2f4f7;
+  color: #687386;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.storage-disk-capacity {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 0;
+  border-top: 1px solid #edf0f3;
+  border-bottom: 1px solid #edf0f3;
+  font-size: 12px;
+  color: #7b8696;
+}
+
+.storage-disk-capacity strong {
+  font-size: 14px;
+  color: #293548;
+}
+
+.storage-disk-details {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 15px 0;
+}
+
+.storage-disk-details div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.storage-disk-details span {
+  font-size: 10px;
+  color: #929baa;
+}
+
+.storage-disk-details strong {
+  font-size: 11px;
+  color: #455164;
+  overflow-wrap: anywhere;
+}
+
+/* SMART Health */
+
+.storage-smart-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border-top: 1px solid #edf0f3;
+  padding-top: 13px;
+}
+
+.storage-smart-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #687386;
+}
+
+.storage-smart-status {
+  font-size: 11px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.storage-status-healthy {
+  color: #39856a;
+}
+
+.storage-status-warning {
+  color: #c18a35;
+}
+
+.storage-status-unavailable {
+  color: #929baa;
+}
+
+.storage-smart-message {
+  font-size: 11px;
+  color: #929baa;
+  margin: 8px 0 0;
+}
+
+/* Partitions */
+
+.storage-disk-partitions {
+  border-top: 1px solid #edf0f3;
+  margin-top: 15px;
+  padding-top: 14px;
+}
+
+.storage-disk-partitions h4 {
+  font-size: 12px;
+  color: #526074;
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.storage-partition-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.storage-partition-row:last-child {
+  border-bottom: none;
+}
+
+.storage-partition-info {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  color: #8792a2;
+}
+
+.storage-partition-info div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.storage-partition-info strong {
+  font-size: 11px;
+  color: #455164;
+}
+
+.storage-partition-info span {
+  font-size: 10px;
+  color: #929baa;
+  overflow-wrap: anywhere;
+}
+
+.storage-partition-size {
+  font-size: 11px;
+  font-weight: 600;
+  color: #596579;
+  white-space: nowrap;
+}
+
+/* Disk I/O */
+
+.storage-disk-io {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 13px;
+  border-top: 1px solid #edf0f3;
+}
+
+.storage-disk-io div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8792a2;
+  font-size: 11px;
+}
+
+.storage-disk-io strong {
+  margin-left: auto;
+  color: #455164;
+  font-size: 11px;
+}
+
+/* Filesystem Table */
+
+.storage-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.storage-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.storage-table th {
+  padding: 12px 13px;
+  background: #f7f8fa;
+  color: #778294;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.storage-table td {
+  padding: 14px 13px;
+  border-bottom: 1px solid #edf0f3;
+  color: #586477;
+  font-size: 11px;
+}
+
+.storage-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.storage-device-cell {
+  font-weight: 600;
+  color: #39465a !important;
+}
+
+.storage-table-usage {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.storage-mini-track {
+  width: 65px;
+  height: 6px;
+  background: #edf0f4;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.storage-mini-fill {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.storage-table-usage span {
+  font-size: 10px;
+  color: #657185;
+}
+
+/* I/O Statistics */
+
+.storage-io-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.storage-io-card {
+  border: 1px solid #e9edf2;
+  border-radius: 9px;
+  padding: 15px;
+}
+
+.storage-io-device {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #596579;
+  padding-bottom: 12px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.storage-io-device strong {
+  font-size: 13px;
+  color: #39465a;
+}
+
+.storage-io-stat {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+}
+
+.storage-io-stat div {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #8792a2;
+  font-size: 11px;
+}
+
+.storage-io-stat strong {
+  color: #465267;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Empty and Loading States */
+
+.storage-empty {
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #a0a9b6;
+  font-size: 12px;
+}
+
+.storage-empty p {
+  margin: 0;
+}
+
+.storage-state {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #7c8798;
+  font-size: 13px;
+}
+
+.storage-state p {
+  margin: 0;
+}
+
+.storage-error-state {
+  color: #c15d5d;
+}
+
+.storage-error-state h3 {
+  color: #3c485a;
+  font-size: 15px;
+  margin: 0;
+}
+
+.storage-error-state button {
+  border: none;
+  background: #293548;
+  color: #ffffff;
+  padding: 9px 17px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.storage-spin {
+  animation: storage-rotate 1s linear infinite;
+}
+
+@keyframes storage-rotate {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Footer */
+
+.storage-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #929baa;
+  font-size: 11px;
+  padding: 0 2px 5px;
+}
+
+.storage-refresh-warning {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #bd8b43;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+  .storage-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  .storage-disks-grid,
+  .storage-io-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .storage-panel {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .storage-stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .storage-section-heading {
+    align-items: flex-start;
+  }
+
+  .storage-disk-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .storage-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
