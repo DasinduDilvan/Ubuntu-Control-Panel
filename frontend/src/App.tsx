@@ -1,13 +1,16 @@
 
 import { useState } from 'react'
+
 import Sidebar from './components/layout/Sidebar'
 import Header from './components/layout/Header'
+
 import Overview from './pages/Overview'
 import Monitoring from './pages/Monitoring'
 import DeviceHealth from './pages/DeviceHealth'
 import PowerBattery from './pages/PowerBattery'
 import Storage from './pages/Storage'
 import Network from './pages/Network'
+import BackupCloud from './pages/BackupCloud'
 
 import './App.css'
 
@@ -118,10 +121,14 @@ function App() {
             <Storage refreshKey={refreshKey} />
           ) : activePage === 'Network' ? (
             <Network refreshKey={refreshKey} />
+          ) : activePage === 'Backup & Cloud' ? (
+            <BackupCloud refreshKey={refreshKey} />
           ) : (
             <section className="coming-soon">
               <h2>{activePage}</h2>
-              <p>This module will be implemented in a future development step.</p>
+              <p>
+                This module will be implemented in a future development step.
+              </p>
             </section>
           )}
         </main>

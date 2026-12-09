@@ -8,17 +8,27 @@ from app.modules.device_health.router import router as device_health_router
 from app.modules.power_battery.router import router as power_battery_router
 from app.modules.storage.router import router as storage_router
 from app.modules.network.router import router as network_router
+from app.modules.backup_cloud.router import router as backup_cloud_router
+
 
 app = FastAPI(
     title="Ubuntu Control Panel API",
     description="Local Ubuntu system monitoring and control API",
     version="0.1.0",
 )
+
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173", "http://127.0.0.1:5173",],
-    allow_credentials=True, allow_methods=["*"], allow_headers=["*"],
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
+
 
 app.include_router(overview_router, prefix="/api")
 app.include_router(monitoring_router, prefix="/api")
@@ -26,6 +36,8 @@ app.include_router(device_health_router, prefix="/api")
 app.include_router(power_battery_router, prefix="/api")
 app.include_router(storage_router, prefix="/api")
 app.include_router(network_router, prefix="/api")
+app.include_router(backup_cloud_router, prefix="/api")
+
 
 @app.get("/api/health")
 def health_check():

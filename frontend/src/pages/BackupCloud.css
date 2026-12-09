@@ -1,0 +1,1002 @@
+
+/* =========================================
+   BACKUP & CLOUD
+   Theme matched with Power & Battery
+========================================= */
+
+.backup-cloud-page {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+  padding-bottom: 30px;
+  color: var(--text-primary);
+}
+
+/* =========================================
+   ALERT NOTIFICATIONS
+========================================= */
+
+.bc-alert {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 14px;
+  border: 1px solid #e8ebf1;
+  border-radius: 9px;
+  color: #697386;
+  background: #f7f8fa;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.bc-alert span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bc-alert > svg {
+  flex-shrink: 0;
+  color: #788396;
+}
+
+.bc-alert.success,
+.bc-alert.error {
+  color: #697386;
+  background: #f7f8fa;
+  border-color: #e8ebf1;
+}
+
+.bc-alert.success > svg,
+.bc-alert.error > svg {
+  color: #788396;
+}
+
+.bc-alert button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  color: #8993a4;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.bc-alert button:hover {
+  color: #354056;
+  background: #edf0f5;
+}
+
+/* =========================================
+   OVERVIEW CARDS
+========================================= */
+
+.bc-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.bc-stat-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+  padding: 19px 17px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 2px 8px rgba(30, 45, 75, 0.025);
+}
+
+.bc-stat-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  color: #3978d6;
+  background: #edf4ff;
+  border-radius: 10px;
+}
+
+.bc-stat-card > div:last-child {
+  min-width: 0;
+}
+
+.bc-stat-card p {
+  margin: 0 0 6px;
+  color: #8993a4;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.bc-stat-card strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #293449;
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.bc-stat-card strong.bc-stat-text {
+  font-size: 13px;
+}
+
+.bc-stat-card small {
+  display: block;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  color: #929bac;
+  font-size: 10px;
+}
+
+/* =========================================
+   COMMON PANELS
+========================================= */
+
+.bc-panel {
+  min-width: 0;
+  padding: 21px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 11px;
+  box-shadow: 0 2px 8px rgba(30, 45, 75, 0.025);
+}
+
+.bc-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.bc-panel-heading > div {
+  min-width: 0;
+}
+
+.bc-panel-heading > svg {
+  flex-shrink: 0;
+  color: #8993a4;
+}
+
+.bc-panel-heading h2 {
+  margin: 0;
+  color: #202b3d;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.bc-panel-heading p {
+  margin: 5px 0 0;
+  color: #8a94a6;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.bc-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 32px;
+  padding: 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.bc-button.primary {
+  color: #ffffff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.bc-button.primary:hover:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+.bc-button.secondary {
+  color: #354056;
+  background: #ffffff;
+  border-color: #e8ebf1;
+}
+
+.bc-button.secondary:hover:not(:disabled) {
+  color: #293449;
+  background: #f7f8fa;
+  border-color: #dce2eb;
+}
+
+.bc-button.small {
+  min-height: 29px;
+  padding: 6px 9px;
+  font-size: 10px;
+}
+
+.bc-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Icon buttons */
+
+.bc-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: #788396;
+  background: #ffffff;
+  border: 1px solid #e8ebf1;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.bc-icon-button:hover:not(:disabled) {
+  color: #354056;
+  background: #f5f7fa;
+  border-color: #dce2eb;
+}
+
+.bc-icon-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   RCLONE INSTALLATION STATUS
+========================================= */
+
+.bc-install-status {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  color: #697386;
+  background: #f7f8fa;
+  border: 1px solid #e9edf3;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.bc-install-status > svg {
+  flex-shrink: 0;
+  color: #788396;
+}
+
+.bc-install-status span {
+  flex: 1;
+  min-width: 0;
+}
+
+.bc-install-status.available,
+.bc-install-status.missing {
+  color: #697386;
+}
+
+.bc-install-status code {
+  color: #8993a4;
+  font-family: inherit;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   CLOUD ACCOUNTS
+========================================= */
+
+.bc-account-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.bc-account-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 39px;
+  height: 39px;
+  color: #4781d5;
+  background: #edf4ff;
+  border-radius: 9px;
+}
+
+.bc-account-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bc-account-info strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #354056;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bc-account-info small {
+  display: block;
+  margin-top: 5px;
+  color: #8993a4;
+  font-size: 10px;
+  text-transform: capitalize;
+}
+
+.bc-add-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0f5;
+}
+
+.bc-add-account > div:first-child {
+  min-width: 0;
+}
+
+.bc-add-account > div:first-child strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #354056;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bc-add-account p {
+  margin: 0;
+  color: #8993a4;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.bc-note {
+  margin: 12px 0 0;
+  color: #929bac;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   INLINE FORMS
+========================================= */
+
+.bc-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bc-inline-form input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  color: #354056;
+  background: #ffffff;
+  border: 1px solid #e1e6ee;
+  border-radius: 7px;
+  outline: none;
+  font-family: inherit;
+  font-size: 11px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bc-inline-form input::placeholder {
+  color: #a0a8b5;
+}
+
+.bc-inline-form input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(57, 120, 214, 0.10);
+}
+
+/* =========================================
+   BACKUP FOLDER CARDS
+========================================= */
+
+.bc-folder-card {
+  min-width: 0;
+  margin-top: 12px;
+  padding: 16px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 10px;
+}
+
+.bc-folder-card:first-of-type {
+  margin-top: 0;
+}
+
+.bc-folder-card-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bc-folder-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  color: #4781d5;
+  background: #edf4ff;
+  border-radius: 9px;
+}
+
+.bc-folder-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bc-folder-info strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: #354056;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bc-folder-info small {
+  display: block;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  color: #8993a4;
+  font-size: 10px;
+}
+
+/* Folder form grid */
+
+.bc-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 17px;
+  padding-top: 16px;
+  border-top: 1px solid #edf0f5;
+}
+
+.bc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.bc-field label {
+  color: #697386;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+.bc-field input,
+.bc-field select,
+.bc-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 11px;
+  color: #354056;
+  background: #ffffff;
+  border: 1px solid #e1e6ee;
+  border-radius: 7px;
+  outline: none;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 1.5;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.bc-field input::placeholder,
+.bc-field textarea::placeholder {
+  color: #a0a8b5;
+}
+
+.bc-field input:focus,
+.bc-field select:focus,
+.bc-field textarea:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(57, 120, 214, 0.10);
+}
+
+.bc-field select {
+  cursor: pointer;
+}
+
+.bc-field textarea {
+  min-height: 58px;
+  resize: vertical;
+}
+
+/* =========================================
+   TOGGLE SWITCH
+========================================= */
+
+.bc-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 20px;
+  margin-left: auto;
+  cursor: pointer;
+}
+
+.bc-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.bc-switch span {
+  position: relative;
+  display: block;
+  width: 36px;
+  height: 20px;
+  background: #dce2eb;
+  border-radius: 20px;
+  transition: background 0.2s ease;
+}
+
+.bc-switch span::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  content: "";
+  background: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(30, 45, 75, 0.18);
+  transition: transform 0.2s ease;
+}
+
+.bc-switch input:checked + span {
+  background: var(--primary);
+}
+
+.bc-switch input:checked + span::after {
+  transform: translateX(16px);
+}
+
+.bc-switch input:focus-visible + span {
+  outline: 3px solid rgba(57, 120, 214, 0.18);
+  outline-offset: 2px;
+}
+
+/* =========================================
+   PANEL ACTIONS
+========================================= */
+
+.bc-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0f5;
+}
+
+/* =========================================
+   BACKUP RESTRICTIONS
+========================================= */
+
+.bc-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 0;
+  cursor: pointer;
+}
+
+.bc-check-row + .bc-check-row {
+  border-top: 1px solid #edf0f5;
+}
+
+.bc-check-row > input {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  margin: 2px 0 0;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.bc-check-row > span {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bc-check-row strong {
+  color: #354056;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bc-check-row small {
+  color: #8993a4;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* Wi-Fi SSID editor */
+
+.bc-ssid-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin: 3px 0 10px 26px;
+  padding: 13px;
+  background: #f7f8fa;
+  border: 1px solid #edf0f5;
+  border-radius: 9px;
+}
+
+.bc-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.bc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 5px 9px;
+  color: #697386;
+  background: #f0f2f6;
+  border: 1px solid #e8ebf1;
+  border-radius: 20px;
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.bc-chip button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  color: #788396;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.bc-chip button:hover {
+  color: #354056;
+  background: #e1e6ee;
+}
+
+.bc-inline-warning {
+  color: #8993a4;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   AUTOMATION STATUS
+========================================= */
+
+.bc-scheduler-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px;
+  color: #697386;
+  background: #f7f8fa;
+  border: 1px solid #e9edf3;
+  border-radius: 9px;
+}
+
+.bc-scheduler-status > svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: #788396;
+}
+
+.bc-scheduler-status > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.bc-scheduler-status strong {
+  color: #354056;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bc-scheduler-status small {
+  color: #8993a4;
+  font-size: 10px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   BACKUP JOB STATUS
+========================================= */
+
+.bc-job-banner {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e9edf3;
+  border-radius: 10px;
+}
+
+.bc-job-banner > svg {
+  flex-shrink: 0;
+  color: #788396;
+}
+
+.bc-job-banner > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.bc-job-banner strong {
+  color: #354056;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bc-job-banner small {
+  color: #8993a4;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   BACKUP ACTIVITY / LOGS
+========================================= */
+
+.bc-log-entry {
+  min-width: 0;
+  padding: 12px 0;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.bc-log-entry:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.bc-log-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.bc-log-meta strong {
+  color: #354056;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bc-log-meta span {
+  color: #929bac;
+  font-size: 10px;
+  text-align: right;
+}
+
+.bc-log-entry pre {
+  max-height: 210px;
+  margin: 0;
+  padding: 11px 12px;
+  overflow: auto;
+  color: #697386;
+  background: #f7f8fa;
+  border: 1px solid #edf0f5;
+  border-radius: 7px;
+  font-family: "Ubuntu Mono", "Cascadia Mono", "Consolas", monospace;
+  font-size: 10px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   EMPTY STATES
+========================================= */
+
+.bc-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 90px;
+  padding: 20px;
+  color: #929bac;
+  background: #ffffff;
+  border: 1px dashed #dce2eb;
+  border-radius: 10px;
+  font-size: 11px;
+  text-align: center;
+}
+
+.bc-empty svg {
+  flex-shrink: 0;
+  color: #9aa3b1;
+}
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+.bc-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 350px;
+  color: #7c8799;
+  font-size: 12px;
+  text-align: center;
+}
+
+.bc-loading svg {
+  color: #8993a4;
+}
+
+.bc-spin {
+  animation: bc-spin 1.2s linear infinite;
+}
+
+@keyframes bc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1200px) {
+  .bc-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 850px) {
+  .backup-cloud-page {
+    gap: 21px;
+  }
+
+  .bc-add-account {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .bc-inline-form {
+    width: 100%;
+  }
+}
+
+@media (max-width: 600px) {
+  .bc-stat-grid,
+  .bc-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bc-panel {
+    padding: 16px;
+  }
+
+  .bc-panel-heading {
+    align-items: flex-start;
+  }
+
+  .bc-folder-card-heading {
+    flex-wrap: wrap;
+  }
+
+  .bc-folder-info {
+    flex: 1 1 calc(100% - 55px);
+  }
+
+  .bc-switch {
+    margin-left: 0;
+  }
+
+  .bc-panel-actions {
+    justify-content: stretch;
+  }
+
+  .bc-panel-actions .bc-button {
+    flex: 1;
+  }
+
+  .bc-ssid-editor {
+    margin-left: 0;
+  }
+
+  .bc-account-row {
+    flex-wrap: wrap;
+  }
+
+  .bc-account-info {
+    flex: 1 1 calc(100% - 55px);
+  }
+
+  .bc-log-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .bc-log-meta span {
+    text-align: left;
+  }
+}
+
+@media (max-width: 420px) {
+  .bc-inline-form {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .bc-inline-form .bc-button {
+    width: 100%;
+  }
+
+  .bc-account-row .bc-button {
+    flex: 1;
+  }
+}
