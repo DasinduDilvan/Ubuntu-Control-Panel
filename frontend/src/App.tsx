@@ -12,6 +12,9 @@ import Storage from './pages/Storage'
 import Network from './pages/Network'
 import BackupCloud from './pages/BackupCloud'
 
+import Applications from './pages/Applications'
+import Services from './pages/Services'
+
 import './App.css'
 
 const pages: Record<string, { title: string; subtitle: string }> = {
@@ -108,6 +111,7 @@ function App() {
           onRefresh={() => setRefreshKey((previous) => previous + 1)}
         />
 
+
         <main className="main-content">
           {activePage === 'Overview' ? (
             <Overview refreshKey={refreshKey} />
@@ -123,6 +127,10 @@ function App() {
             <Network refreshKey={refreshKey} />
           ) : activePage === 'Backup & Cloud' ? (
             <BackupCloud refreshKey={refreshKey} />
+          ) : activePage === 'Applications' ? (
+            <Applications refreshKey={refreshKey} />
+          ) : activePage === "Services" ? (
+            <Services refreshKey={refreshKey} />
           ) : (
             <section className="coming-soon">
               <h2>{activePage}</h2>
@@ -132,6 +140,7 @@ function App() {
             </section>
           )}
         </main>
+
       </div>
     </div>
   )

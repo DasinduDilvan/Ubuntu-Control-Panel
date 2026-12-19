@@ -10,6 +10,8 @@ from app.modules.storage.router import router as storage_router
 from app.modules.network.router import router as network_router
 from app.modules.backup_cloud.router import router as backup_cloud_router
 
+from app.modules.applications.router import router as applications_router
+from app.modules.services.router import router as services_router
 
 app = FastAPI(
     title="Ubuntu Control Panel API",
@@ -38,6 +40,8 @@ app.include_router(storage_router, prefix="/api")
 app.include_router(network_router, prefix="/api")
 app.include_router(backup_cloud_router, prefix="/api")
 
+app.include_router(applications_router,prefix="/api")
+app.include_router(services_router)
 
 @app.get("/api/health")
 def health_check():
