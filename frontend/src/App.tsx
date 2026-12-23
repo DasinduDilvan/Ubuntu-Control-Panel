@@ -15,6 +15,7 @@ import BackupCloud from './pages/BackupCloud'
 import Applications from './pages/Applications'
 import Services from './pages/Services'
 import Updates from './pages/Updates'
+import Security from './pages/Security'
 
 import './App.css'
 
@@ -134,6 +135,8 @@ function App() {
             <Services refreshKey={refreshKey} />
           ) : activePage === "Updates" ? (
             <Updates refreshKey={refreshKey} />
+          ) : activePage === "Security" ? (
+            <Security refreshKey={refreshKey} />
           ) : (
             <section className="coming-soon">
               <h2>{activePage}</h2>
