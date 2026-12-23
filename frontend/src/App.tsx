@@ -16,6 +16,7 @@ import Applications from './pages/Applications'
 import Services from './pages/Services'
 import Updates from './pages/Updates'
 import Security from './pages/Security'
+import StartupBoot from './pages/StartupBoot'
 
 import './App.css'
 
@@ -137,6 +138,8 @@ function App() {
             <Updates refreshKey={refreshKey} />
           ) : activePage === "Security" ? (
             <Security refreshKey={refreshKey} />
+          ) : activePage === "Startup & Boot" ? (
+            <StartupBoot refreshKey={refreshKey} />
           ) : (
             <section className="coming-soon">
               <h2>{activePage}</h2>
