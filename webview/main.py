@@ -5,7 +5,6 @@ import sys
 import webview
 
 from config import (
-    FRONTEND_URL,
     LOG_DIR,
     LOG_FILE,
     WINDOW_HEIGHT,
@@ -41,7 +40,7 @@ def main():
     logger.info("Starting Ubuntu Control Panel desktop application.")
 
     try:
-        # Start FastAPI and Vite.
+        # Start FastAPI and the built dashboard.
         manager.start_services()
 
         logger.info("Opening desktop window.")
@@ -49,7 +48,7 @@ def main():
         # Create the application window.
         webview.create_window(
             title=WINDOW_TITLE,
-            url=FRONTEND_URL,
+            url=manager.url,
             width=WINDOW_WIDTH,
             height=WINDOW_HEIGHT,
             min_size=(
@@ -72,6 +71,7 @@ def main():
 
     except Exception:
         logger.exception("Desktop application startup failed.")
+        sys.exit(1)
 
     finally:
         manager.stop_services()

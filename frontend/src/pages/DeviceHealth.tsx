@@ -1,5 +1,6 @@
+import { usePanelRefresh } from '../usePanelRefresh'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   Cpu,
   MemoryStick,
@@ -13,7 +14,6 @@ import {
   RefreshCw,
   Server,
   CircuitBoard,
-  Activity,
 } from 'lucide-react'
 
 import {
@@ -166,9 +166,7 @@ function DeviceHealth({ refreshKey = 0 }: DeviceHealthProps) {
     }
   }, [])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData, refreshKey])
+  usePanelRefresh(loadData, refreshKey)
 
   if (loading && !data) {
     return (

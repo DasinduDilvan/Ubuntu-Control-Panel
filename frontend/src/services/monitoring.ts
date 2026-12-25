@@ -1,3 +1,4 @@
+import { panelFetch } from '../session'
 
 export interface CPUData {
   usage_percent: number;
@@ -49,10 +50,10 @@ export interface MonitoringSnapshot {
   network: NetworkInterface[];
 }
 
-const API_URL = "http://127.0.0.1:8000/api";
+const API_URL = "/api";
 
 export async function getMonitoringSnapshot(): Promise<MonitoringSnapshot> {
-  const response = await fetch(`${API_URL}/monitoring/snapshot`);
+  const response = await panelFetch(`${API_URL}/monitoring/snapshot`);
 
   if (!response.ok) {
     throw new Error(`Monitoring API error: ${response.status}`);

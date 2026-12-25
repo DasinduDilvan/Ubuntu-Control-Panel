@@ -1,5 +1,7 @@
+import { usePanelRefresh } from '../usePanelRefresh'
+import { installApplicationUpdates } from "../services/applications";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   RefreshCw,
   Search,
@@ -13,7 +15,7 @@ import {
 } from "lucide-react";
 
 import {
-  getUpdates,
+  getUpdates, getHistory, type UpdateHistoryEntry,
   checkForUpdates,
   type UpdateCheckResponse,
   type PackageSource,
@@ -46,6 +48,13 @@ function Updates({ refreshKey = 0 }: UpdatesProps) {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<FilterType>("all");
 
+  const [history, setHistory] = useState<UpdateHistoryEntry[] | null>([]);
+  const loadHistory = useCallback(async () => {
+    try { setHistory(await getHistory()); }
+    catch { setHistory(null); }
+  }, []);
+  usePanelRefresh(loadHistory, refreshKey)
+
   const loadData = useCallback(async () => {
     try {
       setError(null);
@@ -60,27 +69,28 @@ function Updates({ refreshKey = 0 }: UpdatesProps) {
     }
   }, []);
 
-  useEffect(() => {
-    void loadData();
-  }, [loadData, refreshKey]);
+  usePanelRefresh(loadData, refreshKey)
 
-  const handleCheckUpdates = async () => {
+  const handleCheckUpdates = async (item?: PackageUpdate) => {
+    if (item && !window.confirm(`Install the ${item.source} update for ${item.name}?`)) return;
     try {
       setChecking(true);
       setError(null);
 
-      const response = await checkForUpdates();
+      if (item) await installApplicationUpdates([item.name], item.source);
+      const response = await checkForUpdates({ refresh_metadata: !item });
       setData(response);
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Unable to check for updates.",
       );
     } finally {
+      if (item) void loadHistory();
       setChecking(false);
     }
   };
 
-  const updates = data?.updates ?? [];
+  const updates = useMemo(() => data?.updates ?? [], [data]);
   const managers = data?.managers ?? [];
 
   const aptCount = updates.filter((item) => item.source === "apt").length;
@@ -169,14 +179,14 @@ function Updates({ refreshKey = 0 }: UpdatesProps) {
 
         <button
           className="updates-check-button"
-          onClick={handleCheckUpdates}
+          onClick={() => void handleCheckUpdates()}
           disabled={checking || loading}
         >
           <RefreshCw
             size={17}
             className={checking ? "updates-spin" : ""}
           />
-          {checking ? "Checking..." : "Check for Updates"}
+          {checking ? "Checking..." : "Refresh APT & Check"}
         </button>
       </div>
 
@@ -318,7 +328,7 @@ function Updates({ refreshKey = 0 }: UpdatesProps) {
                     <th>Source</th>
                     <th>Current Version</th>
                     <th>Available Version</th>
-                    <th>Type</th>
+                    <th>Type</th><th>Action</th>
                   </tr>
                 </thead>
 
@@ -354,12 +364,14 @@ function Updates({ refreshKey = 0 }: UpdatesProps) {
                           </span>
                         )}
                       </td>
+                      <td><button className="updates-check-button" disabled={checking}
+                        onClick={() => void handleCheckUpdates(item)}>Install</button></td>
                     </tr>
                   ))}
 
                   {filteredUpdates.length === 0 && (
                     <tr>
-                      <td colSpan={5}>
+                      <td colSpan={6}>
                         <div className="updates-empty">
                           <CheckCircle2 size={25} />
                           <strong>
@@ -382,15 +394,22 @@ function Updates({ refreshKey = 0 }: UpdatesProps) {
           </section>
 
           {/* Information */}
+          <details className="desktop-tools">
+            <summary>Recent installations from this panel</summary>
+            {!history ? <p>History unavailable.</p> : history.length === 0 && <p>No installation attempts yet.</p>}
+            {history?.map(entry => <article key={entry.id}>
+              <span>{entry.source}</span>
+              <div><strong>{entry.packages.join(", ")}</strong>
+                <time>{formatDate(entry.completed_at)}</time>
+                <p>{entry.success ? "Completed" : "Failed"} · {entry.message}</p>
+              </div>
+            </article>)}
+          </details>
           <div className="updates-information">
             <Download size={18} />
             <div>
-              <strong>Update installation is not enabled yet</strong>
-              <p>
-                This page currently checks and displays available updates.
-                Installing packages and refreshing repository metadata will be
-                added after implementing a secure privileged-operation workflow.
-              </p>
+              <strong>Package permissions</strong>
+              <p>Refresh requests administrator approval for APT. Install updates one at a time or select multiple packages in Applications.</p>
             </div>
           </div>
         </>

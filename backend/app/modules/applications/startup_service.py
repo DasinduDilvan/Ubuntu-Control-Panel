@@ -2,7 +2,8 @@
 import configparser
 import logging
 import re
-import shutil
+import os
+from tempfile import NamedTemporaryFile
 import uuid
 from pathlib import Path
 from typing import Any
@@ -27,7 +28,15 @@ def _read_desktop_file(path: Path) -> configparser.ConfigParser | None:
     )
 
     try:
+        # Recover entries saved by older versions with lower-case keys.
+        parser.optionxform = str
         parser.read(path, encoding="utf-8")
+        keys = ("Type", "Name", "Comment", "Exec", "Terminal", "Hidden", "X-GNOME-Autostart-enabled")
+        if parser.has_section("Desktop Entry"):
+            entry = parser["Desktop Entry"]
+            for key in keys:
+                if key.lower() in entry and key not in entry:
+                    entry[key] = entry.pop(key.lower())
 
         if not parser.has_section("Desktop Entry"):
             return None
@@ -59,7 +68,7 @@ def _get_entry_data(
     if not name or not command:
         return None
 
-    hidden = entry.getboolean("Hidden", fallback=False)
+    hidden = entry.get("Hidden", "").lower() in {"true", "yes", "1"}
 
     legacy_enabled = entry.get(
         "X-GNOME-Autostart-enabled",
@@ -136,6 +145,12 @@ def get_startup_applications() -> dict[str, Any]:
                 "user",
             )
 
+            if not data and entry_id in system_files:
+                override = _read_desktop_file(user_files[entry_id])
+                if override and override["Desktop Entry"].get("Hidden", "").lower() == "true":
+                    data = _get_entry_data(system_files[entry_id], "user")
+                    if data:
+                        data.update(hidden=True, enabled=False)
             if data:
                 applications.append(data)
 
@@ -190,12 +205,16 @@ def _write_desktop_entry(
         interpolation=None,
     )
 
+    parser.optionxform = str
     parser["Desktop Entry"] = values
+    _save_entry(path, parser)
 
-    with path.open("w", encoding="utf-8") as file:
+
+def _save_entry(path, parser):
+    USER_AUTOSTART_DIR.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=USER_AUTOSTART_DIR, delete=False) as file:
         parser.write(file, space_around_delimiters=False)
-
-    path.chmod(0o600)
+    os.replace(file.name, path)
 
 
 def update_startup_application(
@@ -226,57 +245,16 @@ def update_startup_application(
 
     user_path = _get_user_entry_path(entry_id)
 
-    if app["source"] == "user":
-        parser = _read_desktop_file(user_path)
-
-        if parser is None:
-            raise RuntimeError(
-                "Unable to read the user startup entry."
-            )
-
-        entry = parser["Desktop Entry"]
-
-        if enabled:
-            entry["Hidden"] = "false"
-            entry["X-GNOME-Autostart-enabled"] = "true"
-        else:
-            entry["Hidden"] = "true"
-            entry["X-GNOME-Autostart-enabled"] = "false"
-
-        with user_path.open("w", encoding="utf-8") as file:
-            parser.write(file, space_around_delimiters=False)
-
-        user_path.chmod(0o600)
-
-    elif enabled:
-        # Remove a user override to restore the system default.
-        if user_path.exists():
-            user_path.unlink()
-
-    else:
-        # Create a user-level Hidden override for a system entry.
-        system_path = next(
-            (
-                directory / entry_id
-                for directory in SYSTEM_AUTOSTART_DIRS
-                if (directory / entry_id).is_file()
-            ),
-            None,
-        )
-
-        if system_path is None:
-            raise ValueError(
-                "Original system startup entry was not found."
-            )
-
-        _write_desktop_entry(
-            user_path,
-            {
-                "Type": "Application",
-                "Name": app["name"],
-                "Hidden": "true",
-            },
-        )
+    parser = _read_desktop_file(user_path) if user_path.is_file() else None
+    if not parser or not parser["Desktop Entry"].get("Exec"):
+        system = _collect_desktop_files(SYSTEM_AUTOSTART_DIRS).get(entry_id)
+        parser = _read_desktop_file(system) if system else None
+    if not parser:
+        raise ValueError("Cannot read startup entry.")
+    entry = parser["Desktop Entry"]
+    entry["Hidden"] = "false" if enabled else "true"
+    entry["X-GNOME-Autostart-enabled"] = "true" if enabled else "false"
+    _save_entry(user_path, parser)
 
     return {
         "success": True,

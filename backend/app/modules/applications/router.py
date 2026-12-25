@@ -1,3 +1,4 @@
+from app.modules.updates.history_service import record
 
 import logging
 from datetime import datetime, timezone
@@ -326,10 +327,12 @@ def install_application_updates(
     """Install explicitly selected application updates."""
 
     try:
-        return package_service.install_application_updates(
+        result = package_service.install_application_updates(
             packages=request.packages,
             source=request.source,
         )
+        record(request, result)
+        return result
 
     except Exception as exc:
         logger.exception("Failed to install application updates.")

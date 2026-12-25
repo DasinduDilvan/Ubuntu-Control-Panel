@@ -44,6 +44,7 @@ class StartupApplicationList(BaseModel):
 
 
 class ServiceStartupEntry(BaseModel):
+    manageable: bool
     name: str
     state: str
     preset: str | None = None

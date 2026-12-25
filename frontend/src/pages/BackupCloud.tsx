@@ -1,3 +1,4 @@
+import { usePanelRefresh } from '../usePanelRefresh'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
@@ -82,9 +83,7 @@ function BackupCloud({ refreshKey = 0 }: BackupCloudProps) {
     }
   }, [])
 
-  useEffect(() => {
-    void loadData()
-  }, [loadData, refreshKey])
+  usePanelRefresh(loadData, refreshKey)
 
   useEffect(() => {
     if (!activeJob?.job_id || activeJob.status !== 'running') return
@@ -306,8 +305,8 @@ function BackupCloud({ refreshKey = 0 }: BackupCloudProps) {
       </section>
 
       <section className="bc-panel">
-        <div className="bc-panel-heading"><div><h2>Automation</h2><p>Automatic scheduling is not implemented in this API version.</p></div><Power size={20} /></div>
-        <div className="bc-scheduler-status"><AlertCircle size={17} /><div><strong>Scheduling not available yet</strong><small>{data?.scheduler.message || 'The backend currently detects an optional systemd timer but does not create or configure schedules.'}</small><small>Manual backups and Wi-Fi / power restrictions are available.</small></div></div>
+        <div className="bc-panel-heading"><div><h2>Automation</h2><p>Manage scheduled copies in Automation. Saved Wi-Fi and power restrictions apply.</p></div><Power size={20} /></div>
+        <div className="bc-scheduler-status">{data?.scheduler.message}</div>
       </section>
 
       {activeJob && <section className="bc-job-banner"><RefreshCw size={17} className={activeJob.status === 'running' ? 'bc-spin' : ''} /><div><strong>Backup {activeJob.status}</strong><small>Job {activeJob.job_id.slice(0, 8)}{activeJob.started_at ? ` · Started ${formatDate(activeJob.started_at)}` : ''}</small></div></section>}

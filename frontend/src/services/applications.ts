@@ -1,6 +1,7 @@
+import { panelFetch } from '../session'
 
 const API_BASE_URL =
-  `${import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000"}/api/applications`;
+  `/api/applications`;
 
 export type PackageSource = "apt" | "snap" | "flatpak";
 export type StartupSource = "user" | "system";
@@ -112,7 +113,7 @@ async function request<T>(
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    response = await panelFetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers: {
         "Content-Type": "application/json",
@@ -127,7 +128,7 @@ async function request<T>(
 
   const data = await response.json().catch(() => null);
 
-  if (!response.ok) {
+  if (!response.ok || data?.success === false) {
     const message =
       data?.detail ||
       data?.message ||

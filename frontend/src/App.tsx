@@ -1,3 +1,4 @@
+import DesktopTools from './pages/DesktopTools'
 
 import { useState } from 'react'
 
@@ -93,6 +94,7 @@ const pages: Record<string, { title: string; subtitle: string }> = {
 
 function App() {
   const [activePage, setActivePage] = useState('Overview')
+  const [serviceQuery, setServiceQuery] = useState('')
   const [refreshKey, setRefreshKey] = useState(0)
 
   const currentPage = pages[activePage] ?? {
@@ -104,7 +106,7 @@ function App() {
     <div className="app-shell">
       <Sidebar
         activePage={activePage}
-        onNavigate={setActivePage}
+        onNavigate={page => { setServiceQuery(''); setActivePage(page) }}
       />
 
       <div className="main-area">
@@ -115,7 +117,7 @@ function App() {
         />
 
 
-        <main className="main-content">
+        <main className="main-content" key={activePage}>
           {activePage === 'Overview' ? (
             <Overview refreshKey={refreshKey} />
           ) : activePage === 'Monitoring' ? (
@@ -133,7 +135,7 @@ function App() {
           ) : activePage === 'Applications' ? (
             <Applications refreshKey={refreshKey} />
           ) : activePage === "Services" ? (
-            <Services refreshKey={refreshKey} />
+            <Services refreshKey={refreshKey} initialQuery={serviceQuery} />
           ) : activePage === "Updates" ? (
             <Updates refreshKey={refreshKey} />
           ) : activePage === "Security" ? (
@@ -141,12 +143,8 @@ function App() {
           ) : activePage === "Startup & Boot" ? (
             <StartupBoot refreshKey={refreshKey} />
           ) : (
-            <section className="coming-soon">
-              <h2>{activePage}</h2>
-              <p>
-                This module will be implemented in a future development step.
-              </p>
-            </section>
+            <DesktopTools key={activePage + refreshKey} page={activePage}
+              onService={unit => { setServiceQuery(unit); setActivePage('Services') }} />
           )}
         </main>
 

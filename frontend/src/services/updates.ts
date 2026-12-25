@@ -1,7 +1,6 @@
+import { panelFetch } from '../session'
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000"
-) + "/api/updates";
+const API_BASE_URL = "/api/updates";
 
 // Types
 
@@ -70,7 +69,7 @@ async function apiRequest<T>(
   endpoint: string,
   options: RequestInit = {},
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await panelFetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -97,7 +96,7 @@ async function apiRequest<T>(
 // API functions
 
 export async function getUpdates(): Promise<UpdateCheckResponse> {
-  return apiRequest<UpdateCheckResponse>("");
+  return apiRequest<UpdateCheckResponse>("/");
 }
 
 export async function getUpdatesSnapshot(): Promise<UpdateSnapshot> {
@@ -111,4 +110,8 @@ export async function checkForUpdates(
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function getHistory() {
+  return apiRequest<UpdateHistoryEntry[]>("/history");
 }

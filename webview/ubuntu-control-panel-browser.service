@@ -1,0 +1,11 @@
+[Unit]
+Description=Ubuntu Control Panel browser dashboard
+
+[Service]
+WorkingDirectory=@ROOT@/backend
+ExecStart="@ROOT@/backend/venv/bin/python" -B -m uvicorn app.main:app --host 127.0.0.1 --port 5173 --no-proxy-headers --no-access-log
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

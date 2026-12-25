@@ -90,6 +90,7 @@ class ProtectionServiceInfo(BaseModel):
 # ---------------------------------------------------------
 
 class AutomaticUpdatesInfo(BaseModel):
+    timer_active: bool = False
     installed: bool
     active: bool
     enabled: bool | None = None

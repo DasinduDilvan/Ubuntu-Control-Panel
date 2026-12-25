@@ -1,8 +1,7 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
-  font-family: 'Inter', sans-serif;
+  font-family: 'Inter', Ubuntu, system-ui, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -82,3 +81,15 @@ img {
   max-width: 100%;
   display: block;
 }
+.manage-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:10px 0; }
+.manage-actions button, .manage-actions input, .manage-actions a {
+  border:1px solid var(--border); padding:8px 12px; font-size:13px;
+  color:var(--text-primary); border-radius:var(--radius-sm); background:white;
+}
+.manage-actions button, .manage-actions a, .sb-create summary {
+  color:var(--primary); background:var(--primary-light); font-weight:600; cursor:pointer;
+}
+.manage-actions button:hover, .manage-actions a:hover { background:var(--primary); color:white; }
+.manage-actions button:disabled { opacity:.55; cursor:wait; }
+.sb-create { margin:16px 0; }
+.sb-create summary { padding:10px 12px; border-radius:8px; width:fit-content; }

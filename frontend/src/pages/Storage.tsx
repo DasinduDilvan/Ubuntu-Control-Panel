@@ -1,5 +1,6 @@
+import { usePanelRefresh } from '../usePanelRefresh'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   HardDrive,
   Database,
@@ -232,9 +233,7 @@ function Storage({ refreshKey = 0 }: StorageProps) {
     }
   }, [])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData, refreshKey])
+  usePanelRefresh(loadData, refreshKey)
 
   if (loading && !data) {
     return (

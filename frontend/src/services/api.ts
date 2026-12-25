@@ -1,3 +1,4 @@
+import { panelFetch } from '../session'
 
 const API_BASE = '/api'
 
@@ -29,7 +30,7 @@ export interface SystemOverview {
 }
 
 export async function getSystemOverview(): Promise<SystemOverview> {
-  const response = await fetch(`${API_BASE}/overview/`)
+  const response = await panelFetch(`${API_BASE}/overview/`)
 
   if (!response.ok) {
     throw new Error(`API error: ${response.status}`)
@@ -39,7 +40,7 @@ export async function getSystemOverview(): Promise<SystemOverview> {
 }
 
 export async function checkBackend() {
-  const response = await fetch(`${API_BASE}/health`)
+  const response = await panelFetch(`${API_BASE}/health`)
 
   if (!response.ok) {
     throw new Error('Backend unavailable')

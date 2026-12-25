@@ -1,5 +1,6 @@
+import { usePanelRefresh } from '../usePanelRefresh'
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import {
   Activity,
   Cpu,
@@ -158,15 +159,7 @@ export default function Overview({ refreshKey = 0 }: OverviewProps) {
     }
   }, []);
 
-  useEffect(() => {
-    void fetchOverview();
-
-    const interval = window.setInterval(() => {
-      void fetchOverview();
-    }, 5000);
-
-    return () => window.clearInterval(interval);
-  }, [fetchOverview, refreshKey]);
+  usePanelRefresh(fetchOverview, refreshKey, 5000)
 
   if (loading && !data) {
     return (

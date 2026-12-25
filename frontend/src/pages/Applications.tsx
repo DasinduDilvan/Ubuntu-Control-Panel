@@ -1,11 +1,11 @@
+import { usePanelRefresh } from '../usePanelRefresh'
 
-import {useCallback, useEffect, useMemo, useState, type FormEvent,} from 'react'
+import {useCallback, useMemo, useState, type FormEvent,} from 'react'
 
 import {
   Activity,
   AppWindow,
   ArrowDownToLine,
-  Check,
   CheckCircle2,
   CircleAlert,
   Clock,
@@ -24,7 +24,6 @@ import {
 } from 'lucide-react'
 
 import {
-  getApplicationsSnapshot,
   getRunningProcesses,
   terminateProcess,
   getInstalledApplications,
@@ -52,7 +51,6 @@ type ApplicationData = {
   installed: any[]
   startup: any[]
   updates: any[]
-  snapshot: any | null
 }
 
 const EMPTY_DATA: ApplicationData = {
@@ -60,7 +58,6 @@ const EMPTY_DATA: ApplicationData = {
   installed: [],
   startup: [],
   updates: [],
-  snapshot: null,
 }
 
 const TABS: { id: TabId; label: string; icon: typeof Activity }[] = [
@@ -108,24 +105,19 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
 
     try {
       const results = await Promise.allSettled([
-        getApplicationsSnapshot(),
         getRunningProcesses(),
         getInstalledApplications(),
         getStartupApplications(),
         getApplicationUpdates(),
       ])
 
-      const [snapshotResult, runningResult, installedResult, startupResult, updatesResult] = results
+      const [runningResult, installedResult, startupResult, updatesResult] = results
 
       const failures = results.filter(
         (result) => result.status === 'rejected',
       )
 
       setData({
-        snapshot:
-          snapshotResult.status === 'fulfilled'
-            ? snapshotResult.value
-            : null,
         running:
           runningResult.status === 'fulfilled'
             ? runningResult.value.processes ?? []
@@ -165,9 +157,7 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
   }, [])
 
   // The navbar refresh button updates refreshKey.
-  useEffect(() => {
-    loadData()
-  }, [loadData, refreshKey])
+  usePanelRefresh(loadData, refreshKey)
 
   const filteredRunning = useMemo(() => {
     const query = search.toLowerCase().trim()
@@ -222,6 +212,7 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
 
       setNotice(successMessage)
       await loadData()
+      return true
     } catch (err) {
       setError(
         err instanceof Error ? err.message : 'The requested action failed.',
@@ -266,7 +257,7 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
   const handleStartupToggle = (id: string, enabled: boolean) => {
     void runAction(
       `startup-${id}`,
-      () => updateStartupApplication(id, { enabled }),
+      () => updateStartupApplication(id, enabled),
       `Startup application ${enabled ? 'enabled' : 'disabled'}.`,
     )
   }
@@ -288,7 +279,7 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
 
     if (!startupName.trim() || !startupCommand.trim()) return
 
-    await runAction(
+    const created = await runAction(
       'create-startup',
       () =>
         createStartupApplication({
@@ -300,6 +291,7 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
       'Startup application added.',
     )
 
+    if (!created) return
     setStartupName('')
     setStartupCommand('')
     setStartupComment('')
@@ -346,10 +338,10 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
       'install-updates',
       async () => {
         for (const [source, packages] of Object.entries(grouped)) {
-          await installApplicationUpdates({
-            source: source as 'apt' | 'snap' | 'flatpak',
-            packages,
-          })
+          const batches = source === "snap" ? packages.map(name => [name]) : [packages]
+          for (const batch of batches) {
+            await installApplicationUpdates(batch, source as "apt" | "snap" | "flatpak")
+          }
         }
       },
       'Selected application updates were processed.',
@@ -359,10 +351,10 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
   }
 
   const currentCount = {
-    running: data.snapshot?.running_count ?? data.running.length,
-    installed: data.snapshot?.installed_count ?? data.installed.length,
-    startup: data.snapshot?.startup_count ?? data.startup.length,
-    updates: data.snapshot?.available_updates ?? data.updates.length,
+    running: data.running.length,
+    installed: data.installed.length,
+    startup: data.startup.length,
+    updates: data.updates.length,
   }
 
   const currentSearchPlaceholder = {
@@ -372,7 +364,7 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
     updates: 'Search available updates...',
   }[activeTab]
 
-  if (loading && !data.snapshot && data.running.length === 0 && data.installed.length === 0) {
+  if (loading && data.running.length === 0 && data.installed.length === 0) {
     return (
       <div className="applications-loading">
         <LoaderCircle size={27} className="applications-spin" />
@@ -702,8 +694,8 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
                     <button
                       type="button"
                       className="applications-icon-button danger"
-                      title="Uninstall application"
-                      disabled={actionLoading !== null}
+                      title={app.source === "desktop" ? "No package manager owns this shortcut" : "Uninstall application"}
+                      disabled={app.source === "desktop" || actionLoading !== null}
                       onClick={() => handleUninstall(app.id, app.name)}
                     >
                       {actionLoading === `uninstall-${app.id}` ? (
@@ -759,7 +751,7 @@ function Applications({ refreshKey = 0 }: ApplicationsProps) {
                           <button
                             type="button"
                             className={`applications-secondary-button ${item.enabled ? 'applications-disable-button' : ''}`}
-                            disabled={item.source !== 'user' || actionLoading !== null}
+                            disabled={actionLoading !== null}
                             onClick={() => handleStartupToggle(item.id, !item.enabled)}
                           >
                             {item.enabled ? 'Disable' : 'Enable'}

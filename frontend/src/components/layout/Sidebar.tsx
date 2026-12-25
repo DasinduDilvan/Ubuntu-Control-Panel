@@ -1,5 +1,5 @@
 
-import { Activity, AppWindow, Bell, Blocks, Cpu, Database, HardDrive, LayoutDashboard, Network, Power, Settings, ShieldCheck, Terminal, Usb, Workflow, Wrench, Zap, RefreshCw, } from 'lucide-react'
+import { Activity, AppWindow, Bell, Blocks, Cpu, Database, HardDrive, LayoutDashboard, Network, Power, Settings, ShieldCheck, Terminal, Usb, Workflow, Zap, RefreshCw, } from 'lucide-react'
 import './Sidebar.css'
 
 type SidebarProps = {

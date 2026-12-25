@@ -10,16 +10,10 @@ from urllib.request import urlopen
 
 from config import (
     BACKEND_DIR,
-    BACKEND_HEALTH_URL,
     BACKEND_HOST,
-    BACKEND_PORT,
     BACKEND_PYTHON,
     FRONTEND_DIR,
-    FRONTEND_HOST,
-    FRONTEND_PORT,
-    FRONTEND_URL,
     HEALTH_CHECK_INTERVAL,
-    NPM_EXECUTABLE,
     STARTUP_TIMEOUT,
 )
 
@@ -31,13 +25,6 @@ class ProcessManager:
     def __init__(self):
         self.processes = []
         self.log_handle = None
-
-    def _port_is_open(self, host, port):
-        try:
-            with socket.create_connection((host, port), timeout=1):
-                return True
-        except OSError:
-            return False
 
     def _url_is_ready(self, url):
         try:
@@ -68,89 +55,25 @@ class ProcessManager:
             f"{STARTUP_TIMEOUT} seconds."
         )
 
-    def _start_process(self, command, cwd, label, url, host, port, env):
-        # Reuse an already healthy service.
-        if self._url_is_ready(url):
-            logger.info("%s is already running; reusing it.", label)
-            return None
-
-        # Avoid launching another process on an occupied port.
-        if self._port_is_open(host, port):
-            raise RuntimeError(
-                f"Port {port} is occupied, but {label} is not healthy. "
-                "Check the existing process before restarting."
-            )
-
-        logger.info("Starting %s...", label)
-
-        process = subprocess.Popen(
-            command,
-            cwd=str(cwd),
-            env=env,
-            stdout=self.log_handle,
-            stderr=subprocess.STDOUT,
-            start_new_session=True,
-        )
-
-        self.processes.append(process)
-
-        self._wait_until_ready(process, url, label)
-
-        return process
-
     def start_backend(self):
         env = os.environ.copy()
-
-        env["PYTHONPATH"] = str(BACKEND_DIR)
-        env["PYTHONUNBUFFERED"] = "1"
-
-        command = [
-            str(BACKEND_PYTHON),
-            "-m",
-            "uvicorn",
-            "app.main:app",
-            "--host",
-            BACKEND_HOST,
-            "--port",
-            str(BACKEND_PORT),
-        ]
-
-        return self._start_process(
-            command=command,
-            cwd=BACKEND_DIR,
-            label="FastAPI backend",
-            url=BACKEND_HEALTH_URL,
-            host=BACKEND_HOST,
-            port=BACKEND_PORT,
-            env=env,
-        )
-
-    def start_frontend(self):
-        env = os.environ.copy()
-
-        env["BROWSER"] = "none"
-
-        command = [
-            NPM_EXECUTABLE,
-            "run",
-            "dev",
-            "--",
-            "--host",
-            FRONTEND_HOST,
-            "--port",
-            str(FRONTEND_PORT),
-            "--strictPort",
-        ]
-
-        return self._start_process(
-            command=command,
-            cwd=FRONTEND_DIR,
-            label="Vite frontend",
-            url=FRONTEND_URL,
-            host=FRONTEND_HOST,
-            port=FRONTEND_PORT,
-            env=env,
-        )
+        env.update(PYTHONPATH=str(BACKEND_DIR),
+                   PYTHONUNBUFFERED="1", PYTHONDONTWRITEBYTECODE="1")
+        # Reserve an independent loopback socket and hand it directly to Uvicorn.
+        with socket.socket() as listener:
+            listener.bind((BACKEND_HOST, 0))
+            port = listener.getsockname()[1]
+            self.url = f"http://{BACKEND_HOST}:{port}"
+            fd = listener.fileno()
+            process = subprocess.Popen(
+                [str(BACKEND_PYTHON), "-m", "uvicorn", "app.main:app",
+                 "--fd", str(fd), "--no-proxy-headers", "--no-access-log"],
+                pass_fds=(fd,), cwd=BACKEND_DIR, env=env,
+                stdout=self.log_handle, stderr=subprocess.STDOUT,
+                start_new_session=True,
+            )
+            self.processes.append(process)
+            self._wait_until_ready(process, self.url + "/api/health", "FastAPI backend")
 
     def start_services(self):
         logger.info("Starting application services...")
@@ -162,8 +85,9 @@ class ProcessManager:
             buffering=1,
         )
 
+        if not (FRONTEND_DIR / "dist/index.html").is_file():
+            raise RuntimeError("Build the frontend first with npm run build in frontend.")
         self.start_backend()
-        self.start_frontend()
 
         logger.info("All application services are ready.")
 

@@ -689,3 +689,12 @@
     padding: 15px;
   }
 }
+
+.services-unit-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  text-transform: capitalize;
+}
+.services-unit-actions button { text-transform: inherit; }

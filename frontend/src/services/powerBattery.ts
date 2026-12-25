@@ -1,3 +1,4 @@
+import { panelFetch } from '../session'
 
 export interface PowerSource {
   name: string
@@ -58,10 +59,10 @@ export interface PowerBatterySnapshot {
   summary: PowerSummary
 }
 
-const API_URL = 'http://127.0.0.1:8000/api'
+const API_URL = '/api'
 
 export async function fetchPowerBattery(): Promise<PowerBatterySnapshot> {
-  const response = await fetch(`${API_URL}/power-battery/snapshot`)
+  const response = await panelFetch(`${API_URL}/power-battery/snapshot`)
 
   if (!response.ok) {
     throw new Error(`Power & Battery API error: ${response.status}`)
@@ -71,7 +72,7 @@ export async function fetchPowerBattery(): Promise<PowerBatterySnapshot> {
 }
 
 export async function updatePowerProfile(profile: string): Promise<void> {
-  const response = await fetch(`${API_URL}/power-battery/profile`, {
+  const response = await panelFetch(`${API_URL}/power-battery/profile`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',

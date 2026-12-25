@@ -1,5 +1,8 @@
+import { createStartupApplication, updateStartupApplication, removeStartupApplication } from '../services/applications'
+import { changeService } from '../services/services'
+import { usePanelRefresh } from '../usePanelRefresh'
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Activity,
   AlertCircle,
@@ -76,8 +79,6 @@ const formatDate = (value: string | null | undefined) => {
   return date.toLocaleString();
 };
 
-const formatBytes = (value: number) =>
-  new Intl.NumberFormat().format(value);
 
 const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
   const [activeTab, setActiveTab] = useState<TabId>("overview");
@@ -206,15 +207,27 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
     loadLogs,
   ]);
 
-  useEffect(() => {
-    void loadDashboard();
-  }, [loadDashboard, refreshKey]);
+  usePanelRefresh(loadDashboard, refreshKey)
+  usePanelRefresh(activeTab === "overview" ? null : loadActiveSection, refreshKey)
 
-  useEffect(() => {
-    if (activeTab !== "overview") {
-      void loadActiveSection();
+  const [pending, setPending] = useState(false);
+  const [notice, setNotice] = useState("");
+  async function manage(label: string, action: () => Promise<unknown>) {
+    if (!window.confirm(label + "?")) return;
+    setPending(true);
+    setError("");
+    setNotice("");
+    try {
+      await action();
+      setNotice(label + " — completed.");
+      await loadDashboard();
+      await loadActiveSection();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Action failed.");
+    } finally {
+      setPending(false);
     }
-  }, [activeTab, logBoot, loadActiveSection, refreshKey]);
+  }
 
   const filteredApplications = useMemo(() => {
     return applications.filter((application) => {
@@ -391,6 +404,20 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
         <AppWindow size={20} />
       </div>
 
+      <details className="sb-create">
+        <summary>Add startup application</summary>
+        <form className="manage-actions" onSubmit={event => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          const name = String(form.get("name")).trim();
+          const command = String(form.get("command")).trim();
+          void manage(`Run ${command} at login`, () => createStartupApplication({name, command, enabled: true}));
+        }}>
+          <input name="name" aria-label="Name" placeholder="Application name" required maxLength={100} />
+          <input name="command" aria-label="Command" placeholder="Command or executable path" required maxLength={500} />
+          <button disabled={pending}>Add application</button>
+        </form>
+      </details>
       <div className="sb-filter-bar">
         <div className="sb-search">
           <Search size={17} />
@@ -420,7 +447,7 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
               <th>Application</th>
               <th>Command</th>
               <th>Source</th>
-              <th>Status</th>
+              <th>Status</th><th>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -445,6 +472,16 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
                     {application.enabled ? "Enabled" : "Disabled"}
                   </span>
                 </td>
+                <td><div className="manage-actions">
+                  <button disabled={pending} onClick={() => void manage(
+                    (application.enabled ? "Disable " : "Enable ") + application.name,
+                    () => updateStartupApplication(application.id, !application.enabled))}>
+                    {application.enabled ? "Disable" : "Enable"}
+                  </button>
+                  {application.user_managed && <button disabled={pending} onClick={() => void manage(
+                    "Remove " + application.name + " and restore any system default",
+                    () => removeStartupApplication(application.id))}>Remove</button>}
+                </div></td>
               </tr>
             ))}
           </tbody>
@@ -456,8 +493,7 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
       )}
 
       <p className="sb-note">
-        This view is read-only. System entries and user entries are displayed
-        separately.
+        Changes apply to your account at the next login. Removing a user override restores the system default.
       </p>
     </div>
   );
@@ -500,7 +536,7 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
             <tr>
               <th>Service</th>
               <th>Startup State</th>
-              <th>Preset</th>
+              <th>Preset</th><th>At boot</th>
             </tr>
           </thead>
           <tbody>
@@ -523,6 +559,11 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
                   </span>
                 </td>
                 <td>{service.preset ?? "—"}</td>
+                <td className="manage-actions">{["enabled","disabled"].includes(service.state) && service.manageable ?
+                  <button disabled={pending} onClick={() => void manage(
+                    (service.enabled ? "Disable " : "Enable ") + service.name + " at boot",
+                    () => changeService(service.name, service.enabled ? "disable" : "enable"))}>
+                    {service.enabled ? "Disable" : "Enable"}</button> : "Managed by systemd"}</td>
               </tr>
             ))}
           </tbody>
@@ -597,7 +638,7 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
                   <th>Service</th>
                   <th>Load</th>
                   <th>Active</th>
-                  <th>Sub-state</th>
+                  <th>Sub-state</th><th>Action</th>
                 </tr>
               </thead>
               <tbody>
@@ -610,6 +651,8 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
                     <td>{service.load_state}</td>
                     <td><span className="sb-status danger">{service.active_state}</span></td>
                     <td>{service.sub_state}</td>
+                    <td className="manage-actions"><button disabled={pending} onClick={() => void manage(
+                      "Restart " + service.name, () => changeService(service.name, "restart"))}>Restart</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -827,6 +870,7 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
             type="button"
             className={activeTab === tab.id ? "active" : ""}
             onClick={() => {
+              setNotice("");
               setActiveTab(tab.id);
               setSearch("");
             }}
@@ -836,6 +880,7 @@ const StartupBoot = ({ refreshKey = 0 }: StartupBootProps) => {
         ))}
       </div>
 
+      {notice && <p role="status">{notice}</p>}
       {error && (
         <div className="sb-error-message">
           <AlertCircle size={18} />

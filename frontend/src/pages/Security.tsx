@@ -1,3 +1,5 @@
+import { changeService } from "../services/services";
+import { runTool } from "../services/desktop";
 
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -5,7 +7,6 @@ import {
   ShieldCheck,
   ShieldAlert,
   RefreshCw,
-  Lock,
   Server,
   Clock,
   CheckCircle2,
@@ -102,9 +103,11 @@ function SecurityCheckCard({
 
 
 function ProtectionServiceCard({
-  service,
+  service, manage, busy,
 }: {
   service: ProtectionServiceInfo;
+  manage: (label: string, operation: () => Promise<unknown>) => Promise<void>;
+  busy: boolean;
 }) {
   const active = service.status === "active";
 
@@ -128,6 +131,14 @@ function ProtectionServiceCard({
         </div>
 
         <p>{service.description}</p>
+        <div className="manage-actions">
+          {service.id === "fail2ban" && service.installed && [active ? "stop" : "start", service.enabled ? "disable" : "enable"].map(action =>
+            <button key={action} disabled={busy} onClick={() => void manage(action + " Fail2ban", () => changeService("fail2ban.service", action))}>
+              {action[0].toUpperCase() + action.slice(1)}{["enable","disable"].includes(action) ? " at boot" : ""}
+            </button>)}
+          {service.id === "ssh" && <button disabled={busy} onClick={() => void manage("Open Ubuntu sharing settings", () => runTool("tools/sharing"))}>Sharing settings ↗</button>}
+          {service.id === "apparmor" && service.installed && <button disabled={busy} onClick={() => void manage("Reload AppArmor profiles", () => changeService("apparmor.service", "reload"))}>Reload profiles</button>}
+        </div>
 
         {service.recommendation && (
           <span className="security-service-recommendation">
@@ -168,18 +179,25 @@ export default function Security({
     }
   }, []);
 
+  const [feedback, setFeedback] = useState("");
+  async function manage(label: string, action: () => Promise<unknown>) {
+    if (!window.confirm(label + "?")) return;
+    setScanning(true);
+    setFeedback("");
+    try {
+      await action();
+      await loadSecurityData();
+      setFeedback(label + " — completed.");
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : "Operation failed.");
+    } finally { setScanning(false); }
+  }
+
   const refreshFirewallData = useCallback(async () => {
     const firewall = await getFirewallInfo();
-
-    setData((current) =>
-      current
-        ? {
-            ...current,
-            firewall,
-          }
-        : current,
-    );
-  }, []);
+    if (firewall.status === "unknown") throw new Error(firewall.message || "Cannot unlock firewall.");
+    await loadSecurityData();
+  }, [loadSecurityData]);
 
   const runSecurityCheck = async () => {
     setScanning(true);
@@ -429,12 +447,13 @@ export default function Security({
           {data.protection_services.map((service) => (
             <ProtectionServiceCard
               key={service.id}
-              service={service}
+              service={service} manage={manage} busy={scanning}
             />
           ))}
         </div>
       </section>
 
+      {feedback && <p role="status">{feedback}</p>}
       {/* Automatic Updates */}
 
       <section className="security-section">
@@ -459,6 +478,14 @@ export default function Security({
 
             <p>{data.automatic_updates.description}</p>
 
+            <div className="manage-actions">
+              {!data.automatic_updates.installed ?
+                <button disabled={scanning} onClick={() => void manage("Install unattended upgrades", () => runTool("security/automatic/install"))}>Install unattended upgrades</button> :
+                <button disabled={scanning} onClick={() => {
+                  const action = data.automatic_updates.timer_active ? "disable" : "enable";
+                  void manage(action + " the daily APT upgrade timer", () => runTool("security/automatic/" + action));
+                }}>{data.automatic_updates.timer_active ? "Disable" : "Enable"} daily upgrade timer</button>}
+            </div>
             {data.automatic_updates.recommendation && (
               <span>
                 {data.automatic_updates.recommendation}
@@ -469,13 +496,13 @@ export default function Security({
           <div
             className={`security-status-badge ${
               data.automatic_updates.installed &&
-              data.automatic_updates.enabled
+              data.automatic_updates.active
                 ? "active"
                 : "warning"
             }`}
           >
             {data.automatic_updates.installed &&
-            data.automatic_updates.enabled
+            data.automatic_updates.active
               ? "Enabled"
               : "Needs Review"}
           </div>

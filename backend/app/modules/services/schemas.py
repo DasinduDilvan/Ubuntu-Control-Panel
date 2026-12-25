@@ -27,6 +27,7 @@ class ServiceListResponse(BaseModel):
 
 
 class ServiceDetail(ServiceInfo):
+    actions: list[str]
     fragment_path: str | None = None
     main_pid: int | None = None
     user: str | None = None

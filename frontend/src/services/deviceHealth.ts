@@ -1,3 +1,4 @@
+import { panelFetch } from '../session'
 
 export interface DeviceOverview {
   hostname: string
@@ -59,10 +60,10 @@ export interface DeviceHealthSnapshot {
   alerts: HealthAlert[]
 }
 
-const API_URL = 'http://127.0.0.1:8000/api'
+const API_URL = '/api'
 
 export async function fetchDeviceHealth(): Promise<DeviceHealthSnapshot> {
-  const response = await fetch(`${API_URL}/device-health/snapshot`)
+  const response = await panelFetch(`${API_URL}/device-health/snapshot`)
 
   if (!response.ok) {
     throw new Error(`Device Health API error: ${response.status}`)

@@ -1,5 +1,6 @@
+import { usePanelRefresh } from '../usePanelRefresh'
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   Activity,
   AlertCircle,
@@ -16,7 +17,7 @@ import {
 
 import {
   getServices,
-  getServicesSnapshot,
+  changeService,
   getServiceDetails,
   getServiceLogs,
   type ServiceInfo,
@@ -28,6 +29,7 @@ import {
 import "./Services.css";
 
 type ServicesProps = {
+  initialQuery?: string;
   refreshKey?: number;
 };
 
@@ -70,11 +72,11 @@ function getStartupLabel(enabled: boolean | null): string {
   return "Static / Unknown";
 }
 
-function Services({ refreshKey = 0 }: ServicesProps) {
+function Services({ refreshKey = 0, initialQuery = "" }: ServicesProps) {
   const [services, setServices] = useState<ServiceInfo[]>([]);
   const [snapshot, setSnapshot] = useState<ServicesSnapshot | null>(null);
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(initialQuery);
   const [filter, setFilter] = useState<ServiceFilter>("all");
 
   const [selectedService, setSelectedService] =
@@ -99,13 +101,9 @@ function Services({ refreshKey = 0 }: ServicesProps) {
     setError(null);
 
     try {
-      const [listData, snapshotData] = await Promise.all([
-        getServices(),
-        getServicesSnapshot(),
-      ]);
-
+      const listData = await getServices();
       setServices(listData.services);
-      setSnapshot(snapshotData);
+      setSnapshot(listData);
     } catch (err) {
       setError(
         err instanceof Error
@@ -118,9 +116,7 @@ function Services({ refreshKey = 0 }: ServicesProps) {
     }
   }, []);
 
-  useEffect(() => {
-    void loadData();
-  }, [loadData, refreshKey]);
+  usePanelRefresh(loadData, refreshKey)
 
   const filteredServices = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -153,7 +149,7 @@ function Services({ refreshKey = 0 }: ServicesProps) {
     try {
       const [details, logs] = await Promise.all([
         getServiceDetails(serviceId),
-        getServiceLogs(serviceId, 100),
+        getServiceLogs(serviceId, 100).catch(() => null),
       ]);
 
       setSelectedService(details);
@@ -169,7 +165,22 @@ function Services({ refreshKey = 0 }: ServicesProps) {
     }
   };
 
+  const [changing, setChanging] = useState(false);
+  const runAction = async (id: string, action: string) => {
+    if (!window.confirm(`Apply “${action}” to ${id}? This can disrupt running applications or change startup behavior.`)) return;
+    setChanging(true);
+    try {
+      await changeService(id, action);
+      await Promise.all([loadData(true), openServiceDetails(id)]);
+    } catch (err) {
+      setDetailsError(err instanceof Error ? err.message : "Service action failed.");
+    } finally {
+      setChanging(false);
+    }
+  };
+
   const closeDetails = () => {
+    if (changing) return;
     setSelectedService(null);
     setServiceLogs(null);
     setDetailsError(null);
@@ -386,7 +397,7 @@ function Services({ refreshKey = 0 }: ServicesProps) {
                         className="services-view-button"
                         onClick={() => void openServiceDetails(service.id)}
                       >
-                        View details
+                        Manage
                       </button>
                     </td>
                   </tr>
@@ -464,6 +475,12 @@ function Services({ refreshKey = 0 }: ServicesProps) {
                   </span>
                 </div>
 
+                <div className="services-unit-actions">
+                  {!selectedService.actions.length && <span>Protected service. Changes are restricted.</span>}
+                  {selectedService.actions.map(action =>
+                    <button key={action} className="services-view-button" disabled={changing}
+                      onClick={() => void runAction(selectedService.id, action)}>{action}</button>)}
+                </div>
                 <div className="services-detail-grid">
                   <div>
                     <span>Description</span>
@@ -537,7 +554,7 @@ function Services({ refreshKey = 0 }: ServicesProps) {
                       ))
                     ) : (
                       <div className="services-logs-empty">
-                        No recent logs available for this service.
+                        {serviceLogs ? "No recent logs for this service." : "Journal unavailable. Check journal access."}
                       </div>
                     )}
                   </div>

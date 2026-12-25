@@ -1,5 +1,6 @@
+import { usePanelRefresh } from '../usePanelRefresh'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   Activity,
   AlertCircle,
@@ -10,12 +11,8 @@ import {
   CircleHelp,
   Globe,
   Globe2,
-  HardDrive,
-  Laptop,
   Network as NetworkIcon,
-  Radio,
   Router,
-  Signal,
   SignalHigh,
   SignalLow,
   SignalMedium,
@@ -340,9 +337,7 @@ function Network({ refreshKey = 0 }: NetworkProps) {
     }
   }, [])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData, refreshKey])
+  usePanelRefresh(loadData, refreshKey)
 
   if (loading && !data) {
     return (
@@ -376,7 +371,6 @@ function Network({ refreshKey = 0 }: NetworkProps) {
     .map((networkInterface) => networkInterface.wifi)
     .filter((wifi): wifi is WifiInfo => wifi !== null)
 
-  const connectedWifi = wifiDetails.find((wifi) => wifi.connected)
 
   const nonLoopbackInterfaces = data.interfaces.filter(
     (networkInterface) => networkInterface.type !== 'loopback',

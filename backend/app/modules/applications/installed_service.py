@@ -42,44 +42,27 @@ def _run_command(
         return None
 
 
-def _get_apt_package(desktop_file: Path) -> str | None:
-    result = _run_command([
-        "dpkg-query",
-        "-S",
-        str(desktop_file),
-    ])
-
-    if not result or result.returncode != 0:
-        return None
-
-    # Example: package-name: /usr/share/applications/example.desktop
-    for line in result.stdout.splitlines():
-        if ": " in line:
-            return line.split(": ", 1)[0]
-
-    return None
-
-
-def _get_apt_version(package: str | None) -> str | None:
-    if not package:
-        return None
-
-    result = _run_command([
-        "dpkg-query",
-        "-W",
-        "-f=${Version}",
-        package,
-    ])
-
-    if result and result.returncode == 0:
-        return result.stdout.strip() or None
-
-    return None
+def _apt_index() -> dict[str, tuple[str, str | None]]:
+    owners = _run_command(["dpkg-query", "-S", "/usr/share/applications/*.desktop",
+                           "/usr/local/share/applications/*.desktop"])
+    if not owners:
+        return {}
+    versions = _run_command(["dpkg-query", "-W", "-f=${binary:Package}\t${Version}\n"])
+    by_name = dict(line.split("\t", 1) for line in versions.stdout.splitlines()
+                   if "\t" in line) if versions else {}
+    index = {}
+    # dpkg-query can return partial matches with a nonzero exit status.
+    for line in owners.stdout.splitlines():
+        package, _, path = line.partition(": ")
+        if path and package in by_name:
+            index[path] = (package, by_name[package])
+    return index
 
 
 def _detect_source(
     desktop_file: Path,
     desktop_id: str,
+    apt_index: dict,
 ) -> tuple[str, str | None, str | None]:
     path = str(desktop_file)
 
@@ -94,16 +77,16 @@ def _detect_source(
         return "flatpak", flatpak_id, None
 
     # Try to identify applications installed through APT/dpkg.
-    package = _get_apt_package(desktop_file)
+    package, version = apt_index.get(path, (None, None))
 
     if package:
-        return "apt", package, _get_apt_version(package)
+        return "apt", package, version
 
     return "desktop", None, None
 
 
 def _parse_desktop_file(
-    desktop_file: Path,
+    desktop_file: Path, apt_index: dict,
 ) -> dict[str, Any] | None:
     parser = configparser.ConfigParser(
         interpolation=None,
@@ -139,7 +122,7 @@ def _parse_desktop_file(
 
         source, package, version = _detect_source(
             desktop_file,
-            desktop_id,
+            desktop_id, apt_index,
         )
 
         return {
@@ -179,6 +162,7 @@ def list_installed_applications() -> list[dict[str, Any]]:
     """
     applications: dict[str, dict[str, Any]] = {}
 
+    apt_index = _apt_index()
     for directory in DESKTOP_DIRECTORIES:
         if not directory.is_dir():
             continue
@@ -194,7 +178,7 @@ def list_installed_applications() -> list[dict[str, Any]]:
             continue
 
         for desktop_file in desktop_files:
-            app = _parse_desktop_file(desktop_file)
+            app = _parse_desktop_file(desktop_file, apt_index)
 
             if not app:
                 continue

@@ -4,6 +4,7 @@ import subprocess
 from app.modules.services.service_manager import (
     get_services,
     get_service_details,
+    perform_service_action,
 )
 from app.modules.services.logs_service import get_service_logs
 
@@ -89,3 +90,17 @@ def service_logs(
             status_code=500,
             detail=str(error),
         )
+
+
+@router.post("/{service_id}/actions/{action}")
+def change_service(service_id: str, action: str):
+    try:
+        return perform_service_action(service_id, action)
+    except PermissionError as exc:
+        raise HTTPException(403, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(400, str(exc)) from exc
+    except subprocess.TimeoutExpired as exc:
+        raise HTTPException(504, "Service action timed out.") from exc
+    except (RuntimeError, OSError) as exc:
+        raise HTTPException(503, str(exc)) from exc

@@ -157,9 +157,6 @@ def _parse_firewall_rules(output: str) -> list[FirewallRule]:
         if not destination or not source:
             continue
 
-        # Assign sequential numbers when UFW returns unnumbered rules.
-        if rule_number is None:
-            rule_number = len(rules) + 1
 
         rules.append(
             FirewallRule(
@@ -231,7 +228,7 @@ def _parse_firewall_info(output: str) -> FirewallInfo:
 # Get firewall information
 # ---------------------------------------------------------
 
-def get_firewall_info() -> FirewallInfo:
+def get_firewall_info(authorize: bool = True) -> FirewallInfo:
     global _cached_firewall_info, _cached_at
 
     with _cache_lock:
@@ -253,11 +250,10 @@ def get_firewall_info() -> FirewallInfo:
             )
 
         try:
-            # One privileged command.
-            # The verbose output includes default policies and rules.
-            output = _run_ufw_admin(
-                ["status", "verbose"]
-            )
+            if not authorize:
+                return FirewallInfo(installed=True, status="unknown", enabled=False, rules=[],
+                                    message="Unlock to read and manage firewall rules.")
+            output = _run_ufw_admin(["status", "numbered"])
 
             firewall = _parse_firewall_info(output)
 
@@ -329,98 +325,46 @@ def create_firewall_rule(
 # Delete rule
 # ---------------------------------------------------------
 
-def delete_firewall_rule(
-    rule_number: int,
-) -> FirewallActionResponse:
-
-    if rule_number < 1:
-        raise FirewallError("Invalid firewall rule number.")
-
-    firewall = get_firewall_info()
-
-    if firewall.status == "unknown":
-        raise FirewallError(
-            firewall.message or "Could not read firewall rules."
-        )
-
-    if not any(
-        rule.number == rule_number
-        for rule in firewall.rules
-    ):
-        raise FirewallError("Firewall rule does not exist.")
-
-    _run_ufw_admin([
-        "--force",
-        "delete",
-        str(rule_number),
-    ])
-
+def _verified_rule(number: int, expected: FirewallRule) -> FirewallRule:
     _invalidate_cache()
+    current = get_firewall_info()
+    if current.status == "unknown":
+        raise FirewallError(current.message or "Cannot verify firewall rules.")
+    if number < 1 or expected.number != number or expected not in current.rules:
+        raise FirewallError("Rules changed. Refresh the firewall before continuing.")
+    return expected
 
-    return FirewallActionResponse(
-        success=True,
-        message="Firewall rule deleted successfully.",
-    )
+
+_change_lock = threading.Lock()
 
 
-# ---------------------------------------------------------
-# Edit rule
-# ---------------------------------------------------------
-
-def edit_firewall_rule(
-    rule_number: int,
-    payload: FirewallRuleCreate,
-) -> FirewallActionResponse:
-
-    if rule_number < 1:
-        raise FirewallError("Invalid firewall rule number.")
-
-    firewall = get_firewall_info()
-
-    if firewall.status == "unknown":
-        raise FirewallError(
-            firewall.message or "Could not read firewall rules."
-        )
-
-    old_rule = next(
-        (
-            rule
-            for rule in firewall.rules
-            if rule.number == rule_number
-        ),
-        None,
-    )
-
-    if old_rule is None:
-        raise FirewallError("Firewall rule does not exist.")
-
-    _run_ufw_admin([
-        "--force",
-        "delete",
-        str(rule_number),
-    ])
-
-    try:
-        _run_ufw_admin(
-            _build_rule_arguments(payload)
-        )
-    except FirewallError as exc:
+def delete_firewall_rule(rule_number: int, expected: FirewallRule) -> FirewallActionResponse:
+    with _change_lock:
+        _verified_rule(rule_number, expected)
+        _run_ufw_admin(["--force", "delete", str(rule_number)])
         _invalidate_cache()
-
-        raise FirewallError(
-            "The old rule was deleted, but the replacement "
-            f"could not be created. Please check your rules. {exc}"
-        ) from exc
-
-    _invalidate_cache()
-
-    return FirewallActionResponse(
-        success=True,
-        message="Firewall rule updated successfully.",
-    )
+    return FirewallActionResponse(success=True, message="Firewall rule deleted.")
 
 
-# ---------------------------------------------------------
+def edit_firewall_rule(rule_number: int, payload: FirewallRuleCreate,
+                       expected: FirewallRule) -> FirewallActionResponse:
+    with _change_lock:
+        old = _verified_rule(rule_number, expected)
+        if not old.action.endswith(" IN") or not re.fullmatch(r"\d+/(tcp|udp)", old.to):
+            raise FirewallError("Only incoming port rules can be replaced.")
+        # Keep the original until UFW confirms the insertion and the shifted index.
+        _run_ufw_admin(["insert", str(rule_number), *_build_rule_arguments(payload)])
+        try:
+            shifted = old.model_copy(update={"number": rule_number + 1})
+            _verified_rule(rule_number + 1, shifted)
+            _run_ufw_admin(["--force", "delete", str(rule_number + 1)])
+        except FirewallError as exc:
+            raise FirewallError("Replacement incomplete. Review both rules before retrying. " + str(exc)) from exc
+        finally:
+            _invalidate_cache()
+    return FirewallActionResponse(success=True, message="Firewall rule replaced.")
+
+
 # Enable / Disable firewall
 # ---------------------------------------------------------
 

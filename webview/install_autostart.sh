@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 
 set -euo pipefail
@@ -11,10 +10,14 @@ MAIN_FILE="$ROOT/webview/main.py"
 SERVICE_DIR="$HOME/.config/systemd/user"
 SERVICE_FILE="$SERVICE_DIR/ubuntu-control-panel.service"
 
-NPM_BIN="$(command -v npm || true)"
 
 if [[ ! -x "$WEBVIEW_PYTHON" ]]; then
     echo "Error: WebView Python environment not found."
+    exit 1
+fi
+
+if [[ ! -f "$ROOT/frontend/dist/index.html" ]]; then
+    echo "Build the dashboard first with npm run build in frontend."
     exit 1
 fi
 
@@ -23,10 +26,6 @@ if [[ ! -f "$MAIN_FILE" ]]; then
     exit 1
 fi
 
-if [[ -z "$NPM_BIN" ]]; then
-    echo "Error: npm was not found in PATH."
-    exit 1
-fi
 
 mkdir -p "$SERVICE_DIR"
 
@@ -39,9 +38,8 @@ Wants=graphical-session.target
 [Service]
 Type=simple
 WorkingDirectory=$ROOT
-ExecStart=$WEBVIEW_PYTHON $MAIN_FILE
+ExecStart="$WEBVIEW_PYTHON" "$MAIN_FILE"
 Environment=PYTHONUNBUFFERED=1
-Environment=NPM_EXECUTABLE=$NPM_BIN
 Restart=no
 
 [Install]

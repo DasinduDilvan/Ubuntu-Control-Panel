@@ -1,7 +1,8 @@
 
 from __future__ import annotations
 
-import configparser
+from app.modules.applications import startup_service
+from app.modules.services.service_manager import allowed_actions
 import os
 import platform
 import re
@@ -37,10 +38,7 @@ from app.modules.startup_boot.schemas import (
 
 
 COMMAND_TIMEOUT = 20
-STARTUP_DIRECTORIES = [
-    (Path.home() / ".config" / "autostart", "user"),
-    (Path("/etc/xdg/autostart"), "system"),
-]
+
 
 
 # ---------------------------------------------------------
@@ -228,100 +226,12 @@ def get_boot_overview() -> BootOverview:
 # Startup applications
 # ---------------------------------------------------------
 
-def _read_desktop_entry(
-    path: Path,
-    source: str,
-) -> StartupApplication | None:
-
-    parser = configparser.ConfigParser(
-        interpolation=None,
-        strict=False,
-    )
-
-    # Preserve desktop-entry key capitalization.
-    parser.optionxform = str
-
-    try:
-        with path.open("r", encoding="utf-8", errors="replace") as file:
-            parser.read_file(file)
-
-        if not parser.has_section("Desktop Entry"):
-            return None
-
-        section = parser["Desktop Entry"]
-
-        if section.get("Type", "Application") != "Application":
-            return None
-
-        hidden = section.get("Hidden", "false").lower() == "true"
-
-        # A user-level Hidden=true entry disables the matching
-        # system autostart entry.
-        if hidden:
-            return None
-
-        enabled_value = section.get(
-            "X-GNOME-Autostart-enabled",
-            "true",
-        ).lower()
-
-        enabled = enabled_value not in {
-            "false",
-            "0",
-            "no",
-        }
-
-        name = section.get("Name", path.stem).strip()
-
-        return StartupApplication(
-            id=path.name,
-            name=name or path.stem,
-            command=section.get("Exec"),
-            comment=section.get("Comment"),
-            enabled=enabled,
-            source=source,
-            path=str(path),
-            hidden=hidden,
-            user_managed=source == "user",
-        )
-
-    except (
-        OSError,
-        configparser.Error,
-        UnicodeError,
-    ):
-        return None
-
-
 def get_startup_applications() -> StartupApplicationList:
-    entries_by_id: dict[str, StartupApplication] = {}
-
-    # System entries are loaded first. User entries override them.
-    for directory, source in STARTUP_DIRECTORIES[::-1]:
-        if not directory.is_dir():
-            continue
-
-        try:
-            files = sorted(directory.glob("*.desktop"))
-        except OSError:
-            continue
-
-        for path in files:
-            entry = _read_desktop_entry(path, source)
-
-            if entry is None:
-                # A user Hidden=true file must suppress the system
-                # entry with the same desktop filename.
-                if source == "user" and path.name in entries_by_id:
-                    entries_by_id.pop(path.name, None)
-                continue
-
-            entries_by_id[entry.id] = entry
-
-    applications = sorted(
-        entries_by_id.values(),
-        key=lambda item: item.name.lower(),
-    )
+    applications = []
+    for item in startup_service.get_startup_applications()["applications"]:
+        user = item["source"] == "user"
+        directory = startup_service.USER_AUTOSTART_DIR if user else startup_service.SYSTEM_AUTOSTART_DIRS[0]
+        applications.append(StartupApplication(**item, user_managed=user, path=str(directory / item["id"])))
 
     enabled_count = sum(1 for item in applications if item.enabled)
 
@@ -385,6 +295,7 @@ def get_service_startup() -> ServiceStartupList:
                 state=state,
                 preset=preset,
                 enabled=state == "enabled",
+                manageable="enable" in allowed_actions(name),
             )
         )
 

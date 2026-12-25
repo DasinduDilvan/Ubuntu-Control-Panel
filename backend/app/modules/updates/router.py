@@ -1,3 +1,6 @@
+from .history_service import recent
+from .schemas import UpdateHistoryEntry
+import subprocess
 from fastapi import APIRouter, HTTPException, status
 
 from app.modules.updates.schemas import (
@@ -42,19 +45,16 @@ def get_updates_snapshot():
 
 @router.post("/check", response_model=UpdateCheckResponse)
 def check_updates(request: UpdateCheckRequest):
-    """
-    Manually check updates using locally available package metadata.
-
-    Metadata refresh is not implemented in this version.
-    """
     if request.refresh_metadata:
-        raise HTTPException(
-            status_code=status.HTTP_501_NOT_IMPLEMENTED,
-            detail=(
-                "Refreshing package metadata is not available yet. "
-                "This operation requires a separate privileged workflow."
-            ),
-        )
+        try:
+            result = subprocess.run(
+                ["pkexec", "/usr/bin/apt-get", "update"],
+                timeout=300, capture_output=True, text=True, errors="replace",
+            )
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            raise HTTPException(503, "APT refresh unavailable or timed out.") from exc
+        if result.returncode:
+            raise HTTPException(400, result.stderr.strip()[-500:] or "APT refresh cancelled or failed.")
 
     try:
         return check_all_updates()
@@ -63,3 +63,7 @@ def check_updates(request: UpdateCheckRequest):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Update check failed: {exc}",
         ) from exc
+
+@router.get("/history", response_model=list[UpdateHistoryEntry])
+def update_history():
+    return recent()

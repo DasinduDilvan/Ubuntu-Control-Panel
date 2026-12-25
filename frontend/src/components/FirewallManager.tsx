@@ -76,9 +76,10 @@ const FirewallManager = ({
       source: source.trim() || undefined,
     };
 
+    if (!window.confirm(`Apply ${action} for ${portNumber}/${protocol} from ${source || "anywhere"}?`)) return;
     await runAction(async () => {
       if (editingRule?.number != null) {
-        await editFirewallRule(editingRule.number, payload);
+        await editFirewallRule(editingRule, payload);
         setSuccess("Firewall rule updated successfully.");
       } else {
         await createFirewallRule(payload);
@@ -92,7 +93,7 @@ const FirewallManager = ({
   const handleEdit = (rule: FirewallRule) => {
     const destinationMatch = rule.to.match(/^(\d+)\/(tcp|udp)$/i);
 
-    if (!destinationMatch) {
+    if (!destinationMatch || !rule.action.endsWith(" IN") || rule.action.startsWith("REJECT")) {
       setError(
         "This rule format cannot be edited using the port editor. " +
         "You can still delete it and create a replacement.",
@@ -132,7 +133,7 @@ const FirewallManager = ({
 
     if (!confirmed) return;
 
-    await runAction(() => deleteFirewallRule(rule.number!));
+    await runAction(() => deleteFirewallRule(rule));
   };
 
   const handleFirewallToggle = async () => {
@@ -209,6 +210,7 @@ const FirewallManager = ({
       </div>
 
       <div className="firewall-toolbar">
+        {firewall.installed && !canManage && <button className="firewall-toggle-button" disabled={loading} onClick={() => void runAction(async () => {})}>Unlock firewall</button>}
         <button
           type="button"
           className="firewall-toggle-button"

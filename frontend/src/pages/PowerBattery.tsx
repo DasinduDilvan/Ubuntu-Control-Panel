@@ -1,5 +1,6 @@
+import { usePanelRefresh } from '../usePanelRefresh'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import {
   Battery,
   BatteryCharging,
@@ -65,13 +66,11 @@ function formatLabel(value: string | null | undefined): string {
     .replace(/\b\w/g, (letter) => letter.toUpperCase())
 }
 
-function getBatteryIcon(percentage: number | null) {
-  if (percentage === null) return Battery
-
-  if (percentage <= 20) return BatteryLow
-  if (percentage <= 50) return BatteryWarning
-
-  return BatteryFull
+function BatteryLevel({ percentage, size }: { percentage: number | null; size: number }) {
+  if (percentage === null) return <Battery size={size} />
+  if (percentage <= 20) return <BatteryLow size={size} />
+  if (percentage <= 50) return <BatteryWarning size={size} />
+  return <BatteryFull size={size} />
 }
 
 function getHealthClass(percentage: number | null): string {
@@ -82,14 +81,13 @@ function getHealthClass(percentage: number | null): string {
 }
 
 function BatteryCard({ battery }: { battery: BatteryInfo }) {
-  const BatteryIcon = getBatteryIcon(battery.percentage)
   const percentage = battery.percentage
 
   return (
     <div className="pb-battery-card">
       <div className="pb-battery-heading">
         <div className="pb-battery-icon">
-          <BatteryIcon size={25} />
+          <BatteryLevel percentage={percentage} size={25} />
         </div>
 
         <div>
@@ -246,9 +244,7 @@ function PowerBattery({ refreshKey = 0 }: PowerBatteryProps) {
     }
   }, [])
 
-  useEffect(() => {
-    loadData()
-  }, [loadData, refreshKey])
+  usePanelRefresh(loadData, refreshKey)
 
   const handleProfileChange = async (profile: string) => {
     try {
@@ -296,9 +292,6 @@ function PowerBattery({ refreshKey = 0 }: PowerBatteryProps) {
 
   const battery = data.battery
   const primaryBattery = battery.batteries?.[0]
-  const BatteryIcon = getBatteryIcon(
-    data.summary.percentage,
-  )
 
   const health = primaryBattery?.health_percentage ?? null
   const healthClass = getHealthClass(health)
@@ -356,7 +349,7 @@ function PowerBattery({ refreshKey = 0 }: PowerBatteryProps) {
 
           <div className="pb-overview-card">
             <div className="pb-overview-icon green">
-              <BatteryIcon size={22} />
+              <BatteryLevel percentage={data.summary.percentage} size={22} />
             </div>
 
             <div>

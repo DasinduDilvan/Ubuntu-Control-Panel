@@ -182,3 +182,14 @@ def get_logs(limit: int = Query(default=20, ge=1, le=100)):
 @router.get("/scheduler")
 def get_scheduler():
     return scheduler_service.snapshot()
+
+
+@router.put("/scheduler")
+def set_scheduler(schedule: scheduler_service.Schedule):
+    return scheduler_service.configure(schedule)
+
+
+@router.post("/scheduler/run")
+def run_schedule():
+    scheduler_service.run_now()
+    return {"message": "Backup requested. Refresh to check the service or inspect Backup & Cloud logs."}

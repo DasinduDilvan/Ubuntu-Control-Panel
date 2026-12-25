@@ -1,5 +1,6 @@
+import { usePanelRefresh } from '../usePanelRefresh'
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { ElementType } from "react";
 import {
   Activity,
@@ -118,19 +119,7 @@ export default function Monitoring({ refreshKey = 0 }: MonitoringProps) {
     }
   }, []);
 
-  useEffect(() => {
-    fetchData();
-
-    const interval = window.setInterval(fetchData, 5000);
-
-    return () => window.clearInterval(interval);
-  }, [fetchData]);
-
-  useEffect(() => {
-    if (refreshKey > 0) {
-      fetchData();
-    }
-  }, [refreshKey, fetchData]);
+  usePanelRefresh(fetchData, refreshKey, 5000)
 
   if (loading && !data) {
     return (

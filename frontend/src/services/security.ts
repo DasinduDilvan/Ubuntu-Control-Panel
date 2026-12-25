@@ -1,6 +1,7 @@
+import { panelFetch } from '../session'
 
 const API_BASE_URL =
-  `${import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000"}/api/security`;
+  `/api/security`;
 
 // ---------------------------------------------------------
 // Types
@@ -64,6 +65,7 @@ export interface ProtectionServiceInfo {
 }
 
 export interface AutomaticUpdatesInfo {
+  timer_active: boolean;
   installed: boolean;
   active: boolean;
   enabled?: boolean | null;
@@ -92,7 +94,7 @@ async function apiRequest<T>(
   let response: Response;
 
   try {
-    response = await fetch(`${API_BASE_URL}${endpoint}`, {
+    response = await panelFetch(`${API_BASE_URL}${endpoint}`, {
       ...options,
       headers: {
         "Content-Type": "application/json",
@@ -158,25 +160,26 @@ export async function createFirewallRule(
 }
 
 export async function editFirewallRule(
-  ruleNumber: number,
+  expected: FirewallRule,
   payload: FirewallRulePayload,
 ): Promise<FirewallActionResponse> {
   return apiRequest<FirewallActionResponse>(
-    `/firewall/rules/${ruleNumber}`,
+    `/firewall/rules/${expected.number}`,
     {
       method: "PUT",
-      body: JSON.stringify(payload),
+      body: JSON.stringify({rule: payload, expected}),
     },
   );
 }
 
 export async function deleteFirewallRule(
-  ruleNumber: number,
+  expected: FirewallRule,
 ): Promise<FirewallActionResponse> {
   return apiRequest<FirewallActionResponse>(
-    `/firewall/rules/${ruleNumber}`,
+    `/firewall/rules/${expected.number}`,
     {
       method: "DELETE",
+      body: JSON.stringify(expected),
     },
   );
 }

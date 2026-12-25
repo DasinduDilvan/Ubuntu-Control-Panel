@@ -1,9 +1,10 @@
+import { panelFetch } from '../session'
 
 const API_BASE =
-  `${import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000"}/api/startup-boot`;
+  `/api/startup-boot`;
 
 async function request<T>(endpoint: string): Promise<T> {
-  const response = await fetch(`${API_BASE}${endpoint}`);
+  const response = await panelFetch(`${API_BASE}${endpoint}`);
 
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
@@ -57,6 +58,7 @@ export interface StartupApplicationList {
 }
 
 export interface ServiceStartupEntry {
+  manageable: boolean;
   name: string;
   state: string;
   preset: string | null;

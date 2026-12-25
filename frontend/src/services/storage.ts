@@ -1,5 +1,6 @@
+import { panelFetch } from '../session'
 
-const API_URL = 'http://127.0.0.1:8000/api/storage'
+const API_URL = '/api/storage'
 
 export interface StorageIO {
   read_bytes: number
@@ -64,7 +65,7 @@ export interface StorageSnapshot {
 }
 
 export async function fetchStorage(): Promise<StorageSnapshot> {
-  const response = await fetch(`${API_URL}/snapshot`)
+  const response = await panelFetch(`${API_URL}/snapshot`)
 
   if (!response.ok) {
     throw new Error(`Storage API error: ${response.status}`)

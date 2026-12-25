@@ -52,19 +52,6 @@ def _run_systemctl(*args: str, timeout: int = 10) -> str:
     return result.stdout.strip()
 
 
-def _get_property(service_id: str, property_name: str) -> str | None:
-    try:
-        output = _run_systemctl(
-            "show",
-            service_id,
-            f"--property={property_name}",
-            "--value",
-        )
-        return output or None
-    except (RuntimeError, subprocess.TimeoutExpired):
-        return None
-
-
 def _validate_service_id(service_id: str) -> str:
     """Accept only valid systemd service unit names."""
 
@@ -81,9 +68,13 @@ def _validate_service_id(service_id: str) -> str:
     return service_id
 
 
-def _is_protected(service_id: str) -> bool:
-    base_name = service_id.removesuffix(".service")
-    return base_name in PROTECTED_SERVICES
+def allowed_actions(service_id: str) -> list[str]:
+    base_name = service_id.removesuffix(".service").split("@", 1)[0]
+    if base_name in PROTECTED_SERVICES or base_name.startswith("systemd-") or service_id.endswith("@.service"):
+        return []
+    if service_id == "apparmor.service":
+        return ["reload"]
+    return sorted(ALLOWED_ACTIONS)
 
 
 def get_services() -> ServiceListResponse:
@@ -95,6 +86,14 @@ def get_services() -> ServiceListResponse:
         "--no-legend",
         "--no-pager",
     )
+
+    states = {}
+    loaded = _run_systemctl("list-units", "--all", "--type=service", "--plain",
+                            "--no-legend", "--no-pager", "--full")
+    for row in loaded.splitlines():
+        fields = row.split(None, 4)
+        if len(fields) == 5:
+            states[fields[0]] = fields[1:]
 
     services = []
 
@@ -109,10 +108,9 @@ def get_services() -> ServiceListResponse:
         if not service_id.endswith(".service"):
             continue
 
-        load_state = _get_property(service_id, "LoadState") or "unknown"
-        active_state = _get_property(service_id, "ActiveState") or "unknown"
-        sub_state = _get_property(service_id, "SubState") or "unknown"
-        description = _get_property(service_id, "Description")
+        load_state, active_state, sub_state, description = states.get(
+            service_id, ("not-loaded", "inactive", "dead", None)
+        )
 
         startup_state = parts[1]
 
@@ -176,10 +174,9 @@ def get_service_details(service_id: str) -> ServiceDetail:
         "UnitFileState",
     ]
 
-    values = {}
-
-    for property_name in properties:
-        values[property_name] = _get_property(service_id, property_name)
+    output = _run_systemctl("show", service_id, "--property=Id," + ",".join(properties))
+    values = dict.fromkeys(properties, "")
+    values.update(line.split("=", 1) for line in output.splitlines() if "=" in line)
 
     if values["LoadState"] != "loaded":
         raise ValueError("Service was not found or is not loaded.")
@@ -203,7 +200,8 @@ def get_service_details(service_id: str) -> ServiceDetail:
         memory_bytes = None
 
     return ServiceDetail(
-        id=service_id,
+        id=values.get("Id") or service_id,
+        actions=allowed_actions(values.get("Id") or service_id),
         name=service_id.removesuffix(".service"),
         description=values["Description"],
         load_state=values["LoadState"] or "unknown",
@@ -228,12 +226,15 @@ def perform_service_action(
     if action not in ALLOWED_ACTIONS:
         raise ValueError("Unsupported service action.")
 
-    if _is_protected(service_id):
+    if action not in allowed_actions(service_id):
         raise PermissionError(
             "This critical system service is protected."
         )
 
     details = get_service_details(service_id)
+
+    if action not in allowed_actions(details.id):
+        raise PermissionError("This critical system service is protected.")
 
     if details.load_state != "loaded":
         raise ValueError("Service is not available.")

@@ -222,6 +222,7 @@ def _get_automatic_updates() -> AutomaticUpdatesInfo:
         )
 
     return AutomaticUpdatesInfo(
+        timer_active=timer["active"],
         installed=package_installed,
         active=active,
         enabled=configured,
@@ -244,7 +245,7 @@ def get_security_snapshot() -> SecuritySnapshot:
     # 1. UFW FIREWALL
     # ---------------------------------------------------------
 
-    firewall = get_firewall_info()
+    firewall = get_firewall_info(authorize=False)
 
     if not firewall.installed:
         firewall_status = "warning"

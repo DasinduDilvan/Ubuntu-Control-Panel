@@ -1,4 +1,5 @@
-const API_BASE = 'http://127.0.0.1:8000/api/backup-cloud'
+import { panelFetch } from '../session'
+const API_BASE = '/api/backup-cloud'
 
 export interface BackupRemote {
   name: string
@@ -70,7 +71,7 @@ interface ApiError {
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   let response: Response
   try {
-    response = await fetch(`${API_BASE}${path}`, {
+    response = await panelFetch(`${API_BASE}${path}`, {
       ...options,
       headers: {
         ...(options.body ? { 'Content-Type': 'application/json' } : {}),

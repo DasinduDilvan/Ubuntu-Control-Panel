@@ -1,5 +1,6 @@
+import { panelFetch } from '../session'
 
-const API_URL = 'http://127.0.0.1:8000/api/network'
+const API_URL = '/api/network'
 
 export interface NetworkTraffic {
   bytes_sent: number
@@ -66,7 +67,7 @@ export interface NetworkSnapshot {
 }
 
 export async function fetchNetwork(): Promise<NetworkSnapshot> {
-  const response = await fetch(`${API_URL}/snapshot`)
+  const response = await panelFetch(`${API_URL}/snapshot`)
 
   if (!response.ok) {
     throw new Error(`Network API error: ${response.status}`)

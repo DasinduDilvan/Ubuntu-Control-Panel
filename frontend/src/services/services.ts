@@ -1,7 +1,6 @@
+import { panelFetch } from '../session'
 
-const API_BASE_URL = `${
-  import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000"
-}/api/services`;
+const API_BASE_URL = `/api/services`;
 
 // Types
 export interface ServicesSnapshot {
@@ -34,6 +33,7 @@ export interface ServiceListResponse {
 }
 
 export interface ServiceDetail extends ServiceInfo {
+  actions: string[];
   fragment_path: string | null;
   main_pid: number | null;
   user: string | null;
@@ -58,7 +58,7 @@ async function apiRequest<T>(
   endpoint: string,
   options?: RequestInit,
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const response = await panelFetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -108,4 +108,8 @@ export async function getServiceLogs(
   return apiRequest<ServiceLogsResponse>(
     `/${encodeURIComponent(serviceId)}/logs?limit=${limit}`,
   );
+}
+
+export function changeService(id: string, action: string) {
+  return apiRequest(`/${encodeURIComponent(id)}/actions/${action}`, { method: "POST" });
 }
